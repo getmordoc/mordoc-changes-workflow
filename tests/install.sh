@@ -3,6 +3,7 @@
 # and a repository that is its own store. Run: tests/install.sh
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 T="$(mktemp -d)"
+TP="$(cd "$T" && pwd -P)"   # the physical path, as install.sh prints it
 trap 'rm -rf "$T"' EXIT
 FAILED=0
 newrepo() { mkdir -p "$T/$1"; git -C "$T/$1" init -q; }
@@ -23,7 +24,10 @@ ok "no changes folder in code repo" '[ ! -d "$T/web-app/changes" ]'
 ok "the store is set up as its own store" '[ "$(grep -v "^#" "$T/store/.changes-workflow/config.yml" | tr "\n" " ")" = "store: \"changes\" repository: \"store\" " ]'
 ok "the store has the skill and templates" '[ -f "$T/store/.agents/skills/changes-workflow/SKILL.md" ] && diff -r "$SRC/templates" "$T/store/.changes-workflow/templates" >/dev/null'
 ok "git sees nothing in the store (all excluded)" '[ -z "$(git -C "$T/store" status --porcelain)" ]'
-ok "the store gets no Claude settings" '[ ! -e "$T/store/.claude/settings.local.json" ]'
+ok "no Claude settings written, repo or store" '[ ! -e "$T/web-app/.claude/settings.local.json" ] && [ ! -e "$T/store/.claude/settings.local.json" ]'
+out="$("$SRC/install.sh" --repo "$T/web-app" --store "$T/store" </dev/null)"
+ok "next steps: access to the repository and the store" 'printf "%s\n" "$out" | grep -qxF "       $TP/web-app" && printf "%s\n" "$out" | grep -qxF "       $TP/store/changes"'
+ok "next steps: start a change in the store" 'printf "%s\n" "$out" | grep -q "start your agent in the store" && printf "%s\n" "$out" | grep -qxF "       $TP/store"'
 
 echo "=== working in the store itself"
 "$SRC/install.sh" --repo "$T/store" </dev/null >/dev/null
@@ -33,7 +37,7 @@ ok "AGENTS.md is only the pointer block" '[ "$(head -1 "$T/web-app/AGENTS.md")" 
 ok "skill identical to the source" 'diff -r "$SRC/.agents/skills/changes-workflow" "$T/web-app/.agents/skills/changes-workflow" >/dev/null'
 ok "git sees nothing (all excluded)" '[ -z "$(git -C "$T/web-app" status --porcelain)" ]'
 "$SRC/install.sh" --repo "$T/web-app" --store "$T/store" </dev/null >/dev/null
-ok "rerun changes nothing, repo and store" '[ -z "$(git -C "$T/web-app" status --porcelain)$(git -C "$T/store" status --porcelain)" ] && [ "$(wc -l < "$T/web-app/AGENTS.md" | tr -d " ")" = 4 ] && [ "$(grep -c "^/" "$T/web-app/.git/info/exclude")" = 6 ]'
+ok "rerun changes nothing, repo and store" '[ -z "$(git -C "$T/web-app" status --porcelain)$(git -C "$T/store" status --porcelain)" ] && [ "$(wc -l < "$T/web-app/AGENTS.md" | tr -d " ")" = 4 ] && [ "$(grep -c "^/" "$T/web-app/.git/info/exclude")" = 5 ]'
 ok "next steps shown once" '[ "$("$SRC/install.sh" --repo "$T/web-app" --store "$T/store" </dev/null | grep -c "^Next steps:")" = 1 ]'
 
 echo "=== code repo with committed AGENTS.md and CLAUDE.md"
@@ -64,7 +68,9 @@ ok "changed template overwritten" 'cmp -s "$SRC/templates/qa.md" "$T/web-app/.ch
 ok "current skill files kept" 'diff -r "$SRC/.agents/skills/changes-workflow" "$T/web-app/.agents/skills/changes-workflow" >/dev/null'
 
 echo "=== self-contained repo"
-"$SRC/install.sh" --repo "$T/single" </dev/null >/dev/null
+out="$("$SRC/install.sh" --repo "$T/single" </dev/null)"
+ok "next steps: access to the repository only" 'printf "%s\n" "$out" | grep -qxF "       $TP/single" && ! printf "%s\n" "$out" | grep -q "and to the store"'
+ok "next steps: start a change in this repository" 'printf "%s\n" "$out" | grep -q "start your agent in this repository"'
 ok "settings: store: changes and its repository" '[ "$(grep -v "^#" "$T/single/.changes-workflow/config.yml" | tr "\n" " ")" = "store: \"changes\" repository: \"single\" " ]'
 ok "has the templates" '[ -f "$T/single/.changes-workflow/templates/tasks.md" ]'
 ok "git sees nothing (all excluded)" '[ -z "$(git -C "$T/single" status --porcelain)" ]'

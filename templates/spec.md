@@ -10,7 +10,7 @@
 ## Functional Requirements
 
 ### FR-001: <Title, such as "Deleting an account">
-<What the system does, in one to three sentences, such as "The system asks for confirmation before it deletes an account. It removes all personal data within 30 days."; no files, classes or functions of the code, because they go in plan.md>
+<What the system does, in one to three sentences, such as "The system asks for confirmation before it deletes an account. It removes all personal data within 30 days."; don't name files, classes or functions, because they go in plan.md>
 
 - <One rule or exception, with an example when it can be misunderstood, such as "Invoices are kept for 7 years."; remove the list if there are none>
 

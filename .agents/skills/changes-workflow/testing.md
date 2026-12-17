@@ -4,11 +4,11 @@ Tests prove that the change works, and keep proving it when the code changes lat
 
 ## Functional tests: does the feature work?
 
-Use the program the way a user does, and check what the user gets, such as the output, the written files or the answer. Know nothing about the code inside, so the test keeps passing when that code is rewritten. Write one for each acceptance criterion in this repository's `qa.md`.
+Use the program the way a user does, and check what the user gets, such as the output, the written files or the answer. Don't depend on how the code works inside, so the test keeps passing when that code is rewritten. Write one for each acceptance criterion in this repository's `qa.md`.
 
-## Unit tests: does this code keep its promise?
+## Unit tests: does this function do what it should?
 
-Call one exported function or module, and check what it returns. Test the rules and edge cases here, where they're quick to reach, such as an empty input or a limit. Don't test private functions, so the test breaks only when the promise changes.
+Call one exported function or module, and check what it returns. Test the rules and edge cases here, where they're quick to reach, such as an empty input or a limit. Don't test private functions, so the test breaks only when the function's behavior changes.
 
 Test each case at one level: the acceptance criteria with functional tests, the many cases of one rule with unit tests.
 
@@ -20,4 +20,4 @@ Test each case at one level: the acceptance criteria with functional tests, the 
 
 - Its name says the behavior it checks, such as "a site with errors stops the build and lists every problem once", not "errors test". Together, the names describe what the system does.
 - For a fix, it follows the steps to reproduce, and fails without the fix.
-- When it fails only sometimes, find the cause. Don't retry it.
+- If a test fails only sometimes, find the cause. Don't just run it again.

@@ -8,7 +8,7 @@ The template says what goes where, and why.
 
 1. Copy the document's template from `.changes-workflow/templates/`.
 2. Replace each instruction between `<` and `>` with your text, as the instruction says. The first one says what the document is for: read it, and remove it.
-3. Keep the sections and their order, and add none. If something has no place, propose a template change.
+3. Keep the sections in their order, and don't add any. If something doesn't fit in a section, propose a change to the template.
 
 Name a change by its folder name, as plain text, never as a link.
 
@@ -16,11 +16,11 @@ Name a change by its folder name, as plain text, never as a link.
 
 - Write plain English in short sentences that say who or what does something: "The build stops", not "Stopping of the build".
 - Be exact: say what happens, when and where, and name what it happens to, such as the page, the button or the error. Don't write "the rules" or "correctly" without saying which or how.
-- Put one thing in each item. An item may refer to another one by its number, but still says what must happen.
+- Put one thing in each item. An item may refer to another item by its number, but it must still say what must happen.
 - Use the same word for the same thing in all documents.
-- Leave out introductions, repetition and filler. When short isn't clear, choose clear.
+- Leave out introductions, repetition and filler. If a shorter sentence is less clear, keep the longer one.
 
-| Not | But |
+| Instead of | Write |
 |---|---|
 | Errors are shown. | The author sees an error when a link leads to no page. |
 | Paths are handled correctly. | A link finds its page in any letter case: `/Guide` leads to `/guide`. |
