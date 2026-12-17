@@ -1,19 +1,20 @@
 # Writing code
 
-Focus on the task. You may improve other code when that makes the task's code better, such as moving shared code into one function. Propose larger improvements separately. Follow the repository's conventions, such as its naming, structure and code style.
+Focus on the task. You may also change other code if that makes the task's code better, for example by moving shared code into one function. Propose bigger improvements separately. Follow the conventions of the repository, such as its naming, structure and code style.
 
 - Fix the cause of a problem, not only the symptom.
-- Don't use workarounds, and don't hide problems or errors.
-- Return problems to the caller instead of printing them.
-- If the problem also occurs elsewhere, say where. Don't fix it there.
-- If you're not sure how to fix something properly, ask first.
-- If it's unclear what the code should do, ask instead of guessing.
-- Build only what was asked. Propose anything extra separately.
-- Reuse code that already does the job. Don't copy it: share one function.
-- Name things in code with the words the spec uses.
-- Write comments that explain why the code is this way, not what it does.
+- Don't use workarounds. Don't hide problems or errors.
+- Don't print problems inside a function. Return them, so the caller can report them.
+- If the same problem also exists in other places, say where. Don't fix it there.
+- If you don't know how to fix something properly, ask first.
+- If it's unclear what the code should do, ask. Don't guess.
+- Build only what was asked. Propose extra features separately.
+- Before you write new code, check whether existing code already does the job. If it does, use it.
+- Don't copy code. If two places need the same code, put it in one function that both places use.
+- Use the words from the spec when you name things in the code.
+- Write comments that explain why the code works this way. Don't explain what the code does.
 
 | Instead of | Write |
 |---|---|
-| `check()` prints a problem and returns `false` | `findBrokenLinks()` returns the broken links, and the caller adds them to the report |
-| `if (path.includes(' '))` in two files | `isValidPagePath(path)`, in one module, used by both |
+| `check()` prints the problem and returns `false`. | `findBrokenLinks()` returns the broken links. The caller adds them to the report. |
+| The same check, `if (path.includes(' '))`, in two files. | One function, `isValidPagePath(path)`, that both files use. |

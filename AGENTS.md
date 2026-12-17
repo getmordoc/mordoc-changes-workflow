@@ -16,5 +16,5 @@
 
 <!-- changes-workflow:start -->
 ## Changes workflow
-- When `.changes-workflow/config.yml` exists at the repository root, specify, plan, build, test and review every change with the `changes-workflow` skill, and do not implement a change before its documents are approved.
+- If the repository root has `.changes-workflow/config.yml`, use the `changes-workflow` skill to specify, plan, build, test and review every change. Don't write code for a change until all its documents are approved.
 <!-- changes-workflow:end -->

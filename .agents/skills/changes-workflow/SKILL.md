@@ -1,52 +1,63 @@
 ---
 name: changes-workflow
-description: Specify a small change (proposal or problem, specification), plan it (technical plan, QA plan, tasks), build and test it one task at a time, or review it before merging. Use when starting, specifying, planning, building or reviewing a feature, bug fix or refactoring that is documented in a change folder.
+description: Specify, plan, build, test and review a small change with a few short documents - a proposal or problem, a specification, a technical plan, a QA plan and tasks. Use this skill when you start, specify, plan, build or review a feature, bug fix or refactoring that has a change folder.
 ---
 
 # Changes workflow
 
 ## Where things are
 
-`.changes-workflow/` at the repository root holds:
+Each repository that uses this workflow has a `.changes-workflow/` folder in its root. It contains:
 
-- `config.yml`:
-  - `store`: the location of the store's `changes/` folder, which holds all changes.
-  - `repository`: the name of this repository within a change.
+- `config.yml`, with two settings:
+  - `store`: the path to the `changes/` folder in the store. That folder holds all changes.
+  - `repository`: the name of this repository. Each change has a subfolder with this name.
 - `templates/`: the templates for the change documents.
 
-If there is no such folder, this repository doesn't use the workflow. Stop, and say that it must be installed first.
+If the repository has no `.changes-workflow/` folder, it doesn't use this workflow. Stop, and tell the user to install it first.
+
+Each change has its own folder in the store:
 
 ```
-<store>/fix-short-name/
-├── proposal.md     a change or something new, and why we want it
-├── problem.md      what goes wrong, how to reproduce it, and its cause
-├── spec.md         acceptance criteria and requirements
+<store>/feat-short-name/
+├── proposal.md     what we want and why
+├── problem.md      what is broken, how to reproduce it, and why
+├── spec.md         the requirements and acceptance criteria
 ├── plan.md         what must be built, and the decisions
-└── <repository>/   one per repository where the change is built
-    ├── qa.md       how it is verified there
-    └── tasks.md    the tasks built there
+└── <repository>/   one folder for each repository the change touches
+    ├── qa.md       how to test the change in that repository
+    └── tasks.md    the tasks for that repository
 ```
 
-A change is either a proposal or a problem:
+## Types of change
 
-- **Proposal**: we want something new or different. It starts with `proposal.md`.
-  - `feat`: something new
-  - `refactor`: code restructured, behavior the same
-  - `perf`: faster or lighter, behavior the same
-  - `test`: tests only
-  - `docs`: documentation only
-  - `chore`: maintenance, such as tooling or dependencies
-- **Problem**: something goes wrong. It starts with `problem.md`.
-  - `fix`: a bug or a defect
+A change is either a proposal or a problem.
 
-The folder name is `<type>-<short-name>`, and it is also the branch name, in the store and in each repository.
+A **proposal** is something new or different that we want. It starts with `proposal.md`. Its type is one of these:
 
-- When building or reviewing, and the change folder doesn't exist: say so, and don't create it. The store may have another branch checked out.
-- When specifying a new change: create the folder, and create its documents from the templates.
+- `feat`: a new feature
+- `refactor`: the code is restructured, and the behavior stays the same
+- `perf`: the code becomes faster or uses less memory, and the behavior stays the same
+- `test`: only tests change
+- `docs`: only documentation changes
+- `chore`: maintenance, such as tools or dependencies
+
+A **problem** is something that goes wrong. It starts with `problem.md`. Its type is:
+
+- `fix`: a bug fix
+
+## Names
+
+The change folder is named `<type>-<short-name>`, such as `feat-pdf-export`. The branches in the store and in each repository have the same name.
+
+## When the change folder doesn't exist
+
+- When you specify a new change, create its folder. Create its documents from the templates.
+- When you build or review a change, don't create the folder. Tell the user that it is missing. The store probably has another branch checked out.
 
 ## How to work
 
-- The steps of a change, from specifying to sign-off: [workflow.md](workflow.md)
-- Writing the documents: [writing.md](writing.md)
-- Writing code: [code.md](code.md)
-- Writing tests: [testing.md](testing.md)
+- The steps from specifying to sign-off: [workflow.md](workflow.md)
+- How to write the documents: [writing.md](writing.md)
+- How to write code: [code.md](code.md)
+- How to write tests: [testing.md](testing.md)
