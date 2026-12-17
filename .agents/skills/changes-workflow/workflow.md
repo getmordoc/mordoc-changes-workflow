@@ -4,7 +4,7 @@ Each step starts only when the step before it is approved. If an approved docume
 
 ## 1. Specify
 
-Ask for the type, short name and goal if they're missing. Work in the store, on the branch with the change's name. If it doesn't exist yet, ask, and then create it from the store's default branch. Write no code.
+Ask for the type, short name and goal if they're missing. Work in the store, on the branch with the change's name. If the branch doesn't exist yet, ask, and then create it from the store's default branch. Don't write code.
 
 Write the documents as [writing.md](writing.md) says, and get each one approved before the next. Which documents you write depends on the type.
 
@@ -29,7 +29,7 @@ Something goes wrong, such as a bug. Start from the `problem.md` template. First
 
 Work in the store. Write these documents as [writing.md](writing.md) says, and get each one approved before the next:
 
-1. `plan.md`: what must exist, and the decisions. Every repository the plan names needs `.changes-workflow/config.yml`. If one doesn't have it, stop.
+1. `plan.md`: what must exist, and the decisions. Check that every repository the plan names has the workflow installed (`.changes-workflow/config.yml`). If one doesn't, stop and say so.
 2. `qa.md` and `tasks.md` for each repository, in `<change>/<repository>/`. Plan the tests as [testing.md](testing.md) says.
 
 ## 3. Build
@@ -39,7 +39,7 @@ Work in the repository you were started in, on its branch with the change's name
 1. Read the change (`proposal.md` or `problem.md`, `spec.md`, `plan.md`) and this repository's `qa.md` and `tasks.md`.
 2. Ask whether all documents are approved, unless you were told so. Until they are, build nothing.
 3. Take the given task, or the next open one. Look at the existing code, explain the change you'll make, and wait for approval.
-4. Build only that task, as `plan.md` designs it and as [code.md](code.md) and [testing.md](testing.md) say. You may use and extend what earlier tasks built, but don't build anything that a later task will replace. For a problem, fix the cause that `problem.md` names.
+4. Build only that task, as `plan.md` describes it and as [code.md](code.md) and [testing.md](testing.md) say. You may use and extend what earlier tasks built, but don't build something now that a later task will throw away. For a problem, fix the cause that `problem.md` names.
 5. Run the new tests and all existing tests. Report a test as passed only if it ran.
 6. Tick the task off in `tasks.md` in the store. Report the changed files, the test results and open issues.
 
@@ -49,9 +49,9 @@ If the task can't be built correctly within the approved plan, stop and propose 
 
 When every task is built, run every check in `qa.md`. Ask before you open the pull request. In it:
 
-- Put the results under Tests, and say which checks didn't run, and why.
+- Put the results under the **Tests** heading, and say which checks didn't run, and why.
 - Report deviations from the plan, and remaining risks.
-- Name this repository's folder of the change as plain text, such as `my-changes-store/changes/feat-short-name/web-app`.
+- Say where this repository's change documents are, as plain text (not a link), such as `my-changes-store/changes/feat-short-name/web-app`.
 
 ## 5. Review
 

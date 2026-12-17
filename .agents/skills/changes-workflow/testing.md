@@ -8,9 +8,9 @@ Use the program the way a user does, and check what the user gets, such as the o
 
 ## Unit tests: does this function do what it should?
 
-Call one exported function or module, and check what it returns. Test the rules and edge cases here, where they're quick to reach, such as an empty input or a limit. Don't test private functions, so the test breaks only when the function's behavior changes.
+Call one exported function or module, and check what it returns. Test the rules and edge cases here, such as an empty input or a limit. Unit tests reach them quickly. Don't test private functions, so the test breaks only when the function's behavior changes.
 
-Test each case at one level: the acceptance criteria with functional tests, the many cases of one rule with unit tests.
+Test each case once: acceptance criteria with functional tests, the detailed cases of a rule with unit tests.
 
 | Functional test | Unit test |
 |---|---|
@@ -19,5 +19,5 @@ Test each case at one level: the acceptance criteria with functional tests, the 
 ## Every test
 
 - Its name says the behavior it checks, such as "a site with errors stops the build and lists every problem once", not "errors test". Together, the names describe what the system does.
-- For a fix, it follows the steps to reproduce, and fails without the fix.
+- For a fix, the test follows the steps to reproduce the problem, and fails without the fix.
 - If a test fails only sometimes, find the cause. Don't just run it again.

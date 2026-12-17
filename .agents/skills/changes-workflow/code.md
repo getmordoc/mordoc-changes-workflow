@@ -1,9 +1,10 @@
 # Writing code
 
-These rules are for the code the task adds or changes. They aren't a reason to change other code. Where the repository does something differently, follow the repository.
+Focus on the task. You may improve other code when that makes the task's code better, such as moving shared code into one function. Propose larger improvements separately. Follow the repository's conventions, such as its naming, structure and code style.
 
 - Fix the cause of a problem, not only the symptom.
 - Don't use workarounds, and don't hide problems or errors.
+- Return problems to the caller instead of printing them.
 - If the problem also occurs elsewhere, say where. Don't fix it there.
 - If you're not sure how to fix something properly, ask first.
 - If it's unclear what the code should do, ask instead of guessing.

@@ -9,8 +9,10 @@ description: Specify a small change (proposal or problem, specification), plan i
 
 `.changes-workflow/` at the repository root holds:
 
-- `config.yml`: `store:` is the folder that holds one folder for each change, and `repository:` is this repository's subfolder in each change.
-- `templates/`: the document templates.
+- `config.yml`:
+  - `store`: the location of the store's `changes/` folder, which holds all changes.
+  - `repository`: the name of this repository within a change.
+- `templates/`: the templates for the change documents.
 
 If there is no such folder, this repository doesn't use the workflow. Stop, and say that it must be installed first.
 
@@ -19,7 +21,7 @@ If there is no such folder, this repository doesn't use the workflow. Stop, and 
 ├── proposal.md     a change or something new, and why we want it
 ├── problem.md      what goes wrong, how to reproduce it, and its cause
 ├── spec.md         acceptance criteria and requirements
-├── plan.md         what must exist, and the decisions
+├── plan.md         what must be built, and the decisions
 └── <repository>/   one per repository where the change is built
     ├── qa.md       how it is verified there
     └── tasks.md    the tasks built there
