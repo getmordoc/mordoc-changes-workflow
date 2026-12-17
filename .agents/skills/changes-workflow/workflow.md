@@ -17,7 +17,7 @@ We want something new or different. Start from the `proposal.md` template.
 
 ### A problem: fix
 
-Something goes wrong, such as a bug or a defect. Start from the `problem.md` template. Work from the symptoms, not from the code. You may run the program and read the code in the repositories, but change nothing there.
+Something goes wrong, such as a bug. Start from the `problem.md` template. First find out what goes wrong, and reproduce it. Then find the cause in the code. You may add logging or other temporary changes to find it. Don't fix the problem yet. Remove the temporary changes when you're done: nothing from this step goes into a pull request.
 
 1. `problem.md`:
    - Reproduce the problem, and write down the steps you followed and what you saw. If you can't reproduce it, stop and say so.
