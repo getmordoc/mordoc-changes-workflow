@@ -9,10 +9,10 @@ description: Specify a small change (proposal or problem, specification), plan i
 
 `.changes-workflow/` at the repository root holds:
 
-- `config.yml`: `store:` is the folder with a folder for each change, and `repository:` is this repository's subfolder in each change.
+- `config.yml`: `store:` is the folder that holds one folder for each change, and `repository:` is this repository's subfolder in each change.
 - `templates/`: the document templates.
 
-No such folder: this repository doesn't use the workflow. Stop and say it has to be installed first.
+If there is no such folder, this repository doesn't use the workflow. Stop, and say that it must be installed first.
 
 ```
 <store>/fix-short-name/
@@ -39,7 +39,8 @@ A change is either a proposal or a problem:
 
 The folder name is `<type>-<short-name>`, and it is also the branch name, in the store and in each repository.
 
-When a change folder is missing, the store probably has another branch checked out: say so, and don't create it.
+- When building or reviewing, and the change folder doesn't exist: say so, and don't create it. The store may have another branch checked out.
+- When specifying a new change: create the folder, and create its documents from the templates.
 
 ## How to work
 

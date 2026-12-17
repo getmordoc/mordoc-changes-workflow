@@ -1,97 +1,116 @@
 # mordoc-changes-workflow
 
-A small, spec-first workflow for building software with AI agents: think first, build small. Each change gets a few short documents, and agents plan, build and review from them. One change can be built across several repositories.
+A simple workflow for building software with AI agents. Every change starts with a few short documents. Agents plan, build and review the change from those documents.
 
-## Used to build Mordoc
+We use it to build [Mordoc](https://github.com/getmordoc/mordoc). You can see real examples in [mordoc-changes-store](https://github.com/getmordoc/mordoc-changes-store).
 
-We build [Mordoc](https://github.com/getmordoc/mordoc) with this workflow. Every change has its documents in [mordoc-changes-store](https://github.com/getmordoc/mordoc-changes-store), so you can see real proposals, specifications, plans and tasks there.
+## Steps
 
-## Flow
-
-A change moves through the steps in order. Each document is approved before the next step starts, so no code is written before every document is approved.
+A change goes through these steps in order. Each document must be approved before the next step starts, so no code is written until all documents are approved.
 
 ```
-proposal.md / problem.md   why we want it, or what goes wrong and its cause
+proposal.md or problem.md   what we want and why, or what is broken and why
   │
   ▼
-spec.md                    acceptance criteria and requirements
+spec.md                     the requirements and acceptance criteria
   │
   ▼
-plan.md                    what must exist, and the decisions
+plan.md                     what must be built, and the decisions
   │
   ▼
-qa.md + tasks.md           how it's verified, and the tasks, per repository
+qa.md + tasks.md            how to test it, and the tasks, for each repository
   │
   ▼
-build                      one task at a time, each one approved before it's built
+build                       one task at a time, each approved before it is built
   │
   ▼
-test                       every check in qa.md, results in the pull request
+test                        run every check in qa.md, put the results in the pull request
   │
   ▼
-review                     findings go back to build
+review                      problems found go back to build
   │
   ▼
-sign-off                   no findings left
+sign-off                    no problems left
 ```
 
-## How it works
+Small changes, like a one-line fix, don't need documents. Just make a branch and a pull request.
 
-All documents of a change live in one folder in the store, with a subfolder for each repository where it's built:
+## Where the documents live
+
+Each change gets its own folder in the **store**. The store is the git repository that holds the change documents.
 
 ```
 changes/feat-short-name/
-├── proposal.md     a change or something new, and why we want it
-├── problem.md      what goes wrong, how to reproduce it, and its cause
-├── spec.md         acceptance criteria and requirements
-├── plan.md         what must exist, and the decisions
-└── web-app/
-    ├── qa.md       how it's verified in web-app
-    └── tasks.md    the steps to build it in web-app, in order, one at a time
+├── proposal.md     what we want and why
+├── problem.md      what is broken, how to reproduce it, and why
+├── spec.md         requirements and acceptance criteria
+├── plan.md         what must be built, and the decisions
+└── web-app/        one folder for each repository the change touches
+    ├── qa.md       how to test it in web-app
+    └── tasks.md    the tasks for web-app, in order
 ```
 
-The store is a repository of its own, or a code repository that is its own store. Only the change folders are committed there. Code repositories hold only code.
-
-Each repository, the store too, gets the ways of working locally, never committed:
+Of the workflow's files, only the change documents are committed. The rest stay on your machine:
 
 ```
-.changes-workflow/
-├── config.yml      where the store is, and this repository's name in it
-└── templates/      the document templates
-.agents/skills/changes-workflow/    the skill with all the rules, linked from .claude/skills/ for Claude Code
-AGENTS.md                           a short block that points agents to the skill
+.changes-workflow/config.yml        where the store is, and the name of this repository
+.changes-workflow/templates/        templates for the documents
+.agents/skills/changes-workflow/    the rules for the agent
+AGENTS.md                           a short note that points the agent to the rules
 ```
 
-```yaml
-store: "../my-changes-store/changes"
-repository: "web-app"
-```
+## Single repo setup
 
-Start your agent in the repository you work on, and name the change. It reads the change from the store, and its own `qa.md` and `tasks.md` from the subfolder with its name. Check out the change's branch in the store first.
-
-Not every change needs change documents. A small change, such as a one-line fix, can go straight to a branch and a pull request.
-
-## Installing
+Use this when you have one repository. The change documents go in a `changes/` folder in that repository.
 
 ```bash
 git clone https://github.com/getmordoc/mordoc-changes-workflow.git
 cd mordoc-changes-workflow
-./install.sh --repo /path/to/web-app --store /path/to/my-changes-store    # a repository that uses a store
-./install.sh --repo /path/to/repo                                         # a repository that is its own store
+./install.sh --repo /path/to/repo
 ```
 
-With `--store`, the store is set up as its own store too, so an agent can also work in the store. That install is local and excluded as well: only the change folders are committed there.
+Make sure your agent has access to the repository.
 
-Run it again to update.
+## Multi-repo setup
 
-## What the script does
+Use this when one change can touch several repositories. The change documents go in a separate store repository. Install each repository with the same `--store`:
 
-- Writes `.changes-workflow/config.yml`, with `repository:` set to the folder name, and copies the templates to `.changes-workflow/templates/`.
-- Copies the skill, and links it from `.claude/skills/`.
-- Adds the pointer block to `AGENTS.md`, or creates `AGENTS.md` with only that block, and makes `CLAUDE.md` import `AGENTS.md`. The rest of these files is kept.
-- Gives Claude Code access to a separate store through `.claude/settings.local.json`, and sets up that store as its own store, the same as `--repo <store>`.
-- Excludes everything it installs in `.git/info/exclude`. In an `AGENTS.md` or `CLAUDE.md` the repository already commits, only the pointer block and the import line end up in git.
-- Overwrites the files it owns, without asking or keeping backups: `config.yml`, the skill and the templates. Make lasting changes to them in this repository, not in an installed copy.
+```bash
+git clone https://github.com/getmordoc/mordoc-changes-workflow.git
+cd mordoc-changes-workflow
+./install.sh --repo /path/to/web-app --store /path/to/my-changes-store
+./install.sh --repo /path/to/api     --store /path/to/my-changes-store
+```
+
+The store gets the same setup, so you can also run an agent in the store.
+
+Make sure your agent has access to both the repository and the store's `changes/` folder. When it plans a change in the store, it also needs the repositories the change touches.
+
+## Starting a change
+
+1. Start your agent in the store.
+2. Tell it what you want, for example "a proposal for exporting to PDF" or "a problem: login fails after a password reset".
+
+The agent asks for the type and a short name if they're missing. It creates a branch with the change's name, such as `feat-pdf-export` (after asking you), and writes `proposal.md` or `problem.md` and `spec.md` from the templates, one at a time for your approval. Then it writes `plan.md`, and `qa.md` and `tasks.md` for each repository.
+
+## Building a change
+
+1. In the store, check out the branch of the change.
+2. Start your agent in the repository you want to work on.
+3. Tell it the name of the change, for example `feat-short-name`.
+
+The agent reads the change documents and the `qa.md` and `tasks.md` for its repository, and creates the change's branch in that repository after asking you.
+
+## Updating
+
+Run `install.sh` again with the same options. It overwrites its own files (`config.yml`, the rules and the templates) without asking. Make lasting changes in mordoc-changes-workflow, not in an installed copy.
+
+## What the install script does
+
+- Creates `.changes-workflow/` with `config.yml` and the templates.
+- Copies the agent rules to `.agents/skills/changes-workflow/` and links them from `.claude/skills/` for Claude Code.
+- Adds a short block to `AGENTS.md`, and makes `CLAUDE.md` load `AGENTS.md`. It creates these files if they don't exist, and keeps the rest of their content if they do.
+- Adds everything it creates to `.git/info/exclude`, so git ignores it. If your repository already commits `AGENTS.md` or `CLAUDE.md`, the added block and line will show up as changes there.
 
 ## Tests
 
@@ -99,4 +118,4 @@ Run it again to update.
 tests/install.sh
 ```
 
-Runs the installer in throwaway repositories and checks the result.
+Runs the install script in temporary repositories and checks the result.

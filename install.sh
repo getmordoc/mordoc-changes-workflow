@@ -189,20 +189,6 @@ link_skill() {
   echo "  link     .claude/skills/$SKILL"
 }
 
-# Give Claude Code access to a separate store. An existing settings file holds
-# the user's own settings: it is not changed, only reported.
-give_claude_store_access() {
-  [ -n "$STORE" ] || return 0
-  local file="$TARGET/.claude/settings.local.json"
-  if [ ! -e "$file" ]; then
-    printf '{\n  "permissions": {\n    "additionalDirectories": ["%s"]\n  }\n}\n' "$CHANGES_ABS" > "$file"
-    echo "  create   .claude/settings.local.json (access to $CHANGES_ABS)"
-  elif ! grep -qsF "\"$CHANGES_ABS\"" "$file"; then
-    echo "  note     .claude/settings.local.json exists; add this to permissions.additionalDirectories:"
-    echo "           \"$CHANGES_ABS\""
-  fi
-}
-
 # Keep what this script installs out of git, privately, in .git/info/exclude.
 # An AGENTS.md or CLAUDE.md that existed before belongs to the repository and
 # is not excluded: only its pointer block and import line end up in git.
@@ -217,7 +203,6 @@ exclude_from_git() {
   case "$file" in /*) ;; *) file="$TARGET/$file" ;; esac
   [ "$AGENTS_EXISTED" -eq 0 ] && patterns="/AGENTS.md $patterns"
   [ "$CLAUDE_EXISTED" -eq 0 ] && patterns="/CLAUDE.md $patterns"
-  [ -n "$STORE" ] && patterns="$patterns /.claude/settings.local.json"
 
   mkdir -p "$(dirname "$file")"
   grep -qsxF '# changes-workflow (added by install.sh)' "$file" || {
@@ -249,10 +234,16 @@ print_next_steps() {
   echo "Next steps:"
   echo "  1. Review $DIR/, AGENTS.md and .agents/skills/$SKILL/."
   if [ -n "$STORE" ]; then
-    echo "  2. Each change has its folder in $CHANGES; this repository's qa.md and tasks.md"
-    echo "     go in its subfolder $(basename "$TARGET")/."
+    echo "  2. Make sure your agent has access to this repository and to the store:"
+    echo "       $TARGET"
+    echo "       $CHANGES_ABS"
+    echo "     When it plans a change in the store, it also needs the repositories the change touches."
+    echo "  3. To start a change, start your agent in the store and describe the change:"
+    echo "       $STORE"
   else
-    echo "  2. Start a change: mkdir changes/feat-short-name and copy $DIR/templates/proposal.md into it."
+    echo "  2. Make sure your agent has access to this repository:"
+    echo "       $TARGET"
+    echo "  3. To start a change, start your agent in this repository and describe the change."
   fi
 }
 
@@ -266,7 +257,6 @@ copy_skill_and_templates
 add_agents_block
 add_claude_import
 link_skill
-give_claude_store_access
 exclude_from_git
 install_store
 print_next_steps

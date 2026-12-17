@@ -1,6 +1,6 @@
 # <Change title>
 
-<Why we want this change: anyone can read it and decide whether it is worth doing. Remove this line.>
+<Why we want this change, so anyone can decide whether it is worth doing. Remove this line.>
 
 ## Description
 As a <person>, I want <what they can do or see>, so that <why it matters>.

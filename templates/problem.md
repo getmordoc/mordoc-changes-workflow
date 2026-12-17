@@ -11,7 +11,7 @@
 1. <The first step you followed to see the problem, such as "Open any page.">
 2. <The next step>
 - **What happens:** <The symptoms you saw>
-- **What should happen:** <What someone expects instead>
+- **What should happen:** <What should happen instead>
 
 ## Cause
 - <What in the code causes the problem, with the file or module, and how it explains every symptom above>
