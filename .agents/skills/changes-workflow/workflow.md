@@ -1,70 +1,90 @@
 # Workflow
 
-Each step starts only when the step before it is approved. If an approved document has to change, stop and ask. Ask before you create a branch, and don't commit without permission.
+A change goes through six steps. Start a step only when the step before it is approved.
+
+These rules apply to every step:
+
+- If an approved document has to change, stop and ask the user.
+- Ask the user before you create a branch.
+- Don't commit without permission.
 
 ## 1. Specify
 
-Ask for the type, short name and goal if they're missing. Work in the store, on the branch with the change's name. If it doesn't exist yet, ask, and then create it from the store's default branch. Write no code.
+Work in the store, on the branch with the change's name. If that branch doesn't exist yet, ask the user. Then create it from the store's default branch.
 
-Write the documents as [writing.md](writing.md) says, and get each one approved before the next. Which documents you write depends on the type.
+If the user didn't give the type, the short name or the goal of the change, ask for them. Don't write code in this step.
+
+Write the documents as [writing.md](writing.md) describes. Get each document approved before you write the next one. Which documents you write depends on the type of change.
 
 ### A proposal: feat, refactor, perf, test, docs or chore
 
-We want something new or different. Start from the `proposal.md` template.
+We want something new or different. Write these documents:
 
-1. `proposal.md`: why the change is worth doing, and what it is.
+1. `proposal.md`: what the change is, and why it is worth doing.
 2. `spec.md`: what the system must do when the change is done.
 
 ### A problem: fix
 
-Something goes wrong, such as a bug. Start from the `problem.md` template. First find out what goes wrong, and reproduce it. Then find the cause in the code. You may add logging or other temporary changes to find it. Don't fix the problem yet. Remove the temporary changes when you're done: nothing from this step goes into a pull request.
+Something goes wrong, such as a bug. First find out what goes wrong, and reproduce it. Then find the cause in the code. You may add logging or other temporary changes to find the cause. Don't fix the problem in this step. Remove all temporary changes when you are done. Nothing from this step goes into a pull request.
+
+Write these documents:
 
 1. `problem.md`:
-   - Reproduce the problem, and write down the steps you followed and what you saw. If you can't reproduce it, stop and say so.
-   - Find the cause in the code, and check that it explains every symptom you saw. If it explains only some of them, keep looking. If you can't find it, write down what you checked, and stop. A fix can't be planned without a cause.
-   - Judge the severity and priority from the symptoms and the cause.
+   - Reproduce the problem. Write down the steps you followed and what you saw. If you can't reproduce it, stop and tell the user.
+   - Find the cause in the code. Check that the cause explains every symptom you saw. If it explains only some of them, keep looking. If you can't find the cause, write down what you checked, and stop. A fix can't be planned without a cause.
+   - Decide the severity and the priority, based on the symptoms and the cause.
 2. `spec.md`: how the system must work when the problem is fixed.
 
 ## 2. Technical plan
 
-Work in the store. Write these documents as [writing.md](writing.md) says, and get each one approved before the next:
+Work in the store. Write the documents as [writing.md](writing.md) describes. Get each document approved before you write the next one.
 
-1. `plan.md`: what must exist, and the decisions. Every repository the plan names needs `.changes-workflow/config.yml`. If one doesn't have it, stop.
-2. `qa.md` and `tasks.md` for each repository, in `<change>/<repository>/`. Plan the tests as [testing.md](testing.md) says.
+1. `plan.md`: what must be built, and the decisions. Check that every repository in the plan has the workflow installed, which means it has `.changes-workflow/config.yml`. If a repository doesn't have it, stop and tell the user.
+2. `qa.md` and `tasks.md` for each repository. Put them in `<change>/<repository>/`. Plan the tests as [testing.md](testing.md) describes.
 
 ## 3. Build
 
-Work in the repository you were started in, on its branch with the change's name. If the repository doesn't have the branch yet, ask, and then create it from the repository's default branch. Build one task at a time:
+Work in the repository you were started in, on the branch with the change's name. If that branch doesn't exist yet, ask the user. Then create it from the repository's default branch.
 
-1. Read the change (`proposal.md` or `problem.md`, `spec.md`, `plan.md`) and this repository's `qa.md` and `tasks.md`.
-2. Ask whether all documents are approved, unless you were told so. Until they are, build nothing.
-3. Take the given task, or the next open one. Look at the existing code, explain the change you'll make, and wait for approval.
-4. Build only that task, as `plan.md` designs it and as [code.md](code.md) and [testing.md](testing.md) say. You may use and extend what earlier tasks built, but don't build anything that a later task will replace. For a problem, fix the cause that `problem.md` names.
-5. Run the new tests and all existing tests. Report a test as passed only if it ran.
-6. Tick the task off in `tasks.md` in the store. Report the changed files, the test results and open issues.
+Build one task at a time:
 
-If the task can't be built correctly within the approved plan, stop and propose a change to the plan.
+1. Read the change documents: `proposal.md` or `problem.md`, `spec.md` and `plan.md`. Also read this repository's `qa.md` and `tasks.md`.
+2. Ask the user whether all documents are approved, unless they already told you. Don't build anything until they are.
+3. Take the task the user gave you. If they didn't give one, take the first task in `tasks.md` that isn't ticked off. Also read the tasks that come after it.
+4. Explain the change you will make, and wait for approval.
+5. Build the task. Make sure it works with the existing code and with the tasks that come after it. Follow `plan.md`, [code.md](code.md) and [testing.md](testing.md). For a problem, fix the cause that `problem.md` names.
+6. Run the new tests and all existing tests. Only report a test as passed if it actually ran.
+7. Tick the task off in `tasks.md` in the store. Report the files you changed, the test results and any open issues.
+
+If you can't build the task properly within the approved plan, stop. Propose a change to the plan.
 
 ## 4. Test
 
-When every task is built, run every check in `qa.md`. Ask before you open the pull request. In it:
+When all tasks are built, run every check in `qa.md`. Ask the user before you open the pull request.
 
-- Put the results under Tests, and say which checks didn't run, and why.
-- Report deviations from the plan, and remaining risks.
-- Name this repository's folder of the change as plain text, such as `my-changes-store/changes/feat-short-name/web-app`.
+In the pull request:
+
+- Put the test results under the **Tests** heading. Say which checks didn't run, and why.
+- Report where you deviated from the plan, and any remaining risks.
+- Say where this repository's change documents are, such as `my-changes-store/changes/feat-short-name/web-app`. Write it as plain text, not as a link.
 
 ## 5. Review
 
-Ideally, the reviewer is someone who didn't build the change. Read all its documents, and the code on its branch in each repository. Check:
+Preferably, the reviewer is someone who didn't build the change. Read all documents of the change. Read the code on the change's branch in each repository. Check these points:
 
-- **Coverage:** every functional requirement has its plan entries and tasks, and every task is ticked off and built. Every acceptance criterion has a check in `qa.md` that ran, with its result in the pull request.
-- **Plan:** the code does what the spec and plan say, and nothing more. Decisions are followed, and deviations were approved.
-- **Code:** what the change adds or changes follows [code.md](code.md). Report a problem in existing code only when the change makes it worse.
-- **Tests:** they follow [testing.md](testing.md), and they pass.
-- **Documents:** they follow [writing.md](writing.md), and affected docs and examples are updated.
+- **Coverage:** Every functional requirement has entries in the plan, and has tasks. Every task is ticked off and built. Every acceptance criterion has a check in `qa.md`. That check ran, and its result is in the pull request.
+- **Plan:** The code does what the spec and the plan say, and nothing more. The decisions in the plan are followed. Every deviation from the plan was approved.
+- **Code:** The new and changed code follows [code.md](code.md). Only report a problem in existing code if the change makes it worse.
+- **Tests:** The tests follow [testing.md](testing.md), and they pass.
+- **Documents:** The documents follow [writing.md](writing.md). Documentation and examples that the change affects are updated.
 
-List each finding with its place (file and line, or document and ID), what's wrong and why, most important first. If there are none, say so. Don't fix anything.
+List each finding, with the most important one first. For each finding, say:
+
+- where it is: the file and line, or the document and the ID
+- what is wrong, and why
+
+If there are no findings, say so. Don't fix anything during the review.
 
 ## 6. Sign-off
 
-The change is signed off when the review has no findings left. Each finding goes back to Build, and its fix is reviewed again.
+Each finding goes back to step 3, Build. When it is fixed, the fix is reviewed again. The change is signed off when the review has no findings left.

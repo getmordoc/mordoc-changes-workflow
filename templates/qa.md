@@ -6,8 +6,8 @@
 **Tasks:** [tasks.md](./tasks.md)
 
 ## Test Strategy
-- <What to test at each level, and what existing behavior must not regress>
+- <What to test with functional tests and with unit tests, and which existing behavior must keep working>
 - <Required setup and commands to run>
 
 ## Test Coverage
-- **AC-001:** <What is tested in this repository: the input, and the result to expect. Cover the rules of the functional requirements behind it, the errors and the edge cases. For a fix, include the test that follows the steps to reproduce and fails without the fix.>
+- **AC-001:** <What is tested in this repository for this acceptance criterion: the input, and the result you expect. Cover the rules from the related functional requirements, the errors and the edge cases. For a fix, include a test that follows the steps to reproduce the problem and fails without the fix.>

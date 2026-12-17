@@ -1,16 +1,16 @@
 # <Change title>: Technical Plan
 
-<How it is built, so a developer or an agent knows what must exist. Remove this line.>
+<How the change is built, so a developer or an agent knows what to build. Remove this line.>
 
-<**Proposal:** [proposal.md](./proposal.md), or **Problem:** [problem.md](./problem.md): keep the one this change has>
+<Keep the link that fits this change, and remove the other one: **Proposal:** [proposal.md](./proposal.md) or **Problem:** [problem.md](./problem.md)>
 **Specification:** [spec.md](./spec.md)
 
 ## Approach
 - <The repositories where it is built, such as "Built in `web-app`.">
-- <What several requirements need, such as a directory structure or a list of files; remove if none>
+- <What several requirements share, such as a directory structure or a list of files. Remove this line if they share nothing.>
 - **FR-001:**
-  - <One thing that must exist and can be seen in the code, in build order, in one sentence, such as "`package.json` has a `test` script.">
-  - <The next thing that must exist: no explanations, no steps>
+  - <One thing that must be built and can be seen in the code, in one sentence, such as "`package.json` has a `test` script." List them in build order.>
+  - <The next thing that must be built. Don't add explanations or steps.>
 
 ## Decisions
-- **D-001:** <The choice>, because <reason>. Rejected: <other option>. <Write "None" instead if there were no real choices>
+- **D-001:** <The choice>, because <reason>. Rejected: <other option>. <If there were no real choices, write "None" instead.>

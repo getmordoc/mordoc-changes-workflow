@@ -10,4 +10,4 @@ As a <person>, I want <what they can do or see>, so that <why it matters>.
 - <One benefit of the work, such as "Fewer security issues in production, because the software is updated regularly.">
 
 ## What
-- <One thing we would like to have, at a high level; the rules go in spec.md>
+- <One thing we want, described at a high level. The detailed rules go in spec.md.>
