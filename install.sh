@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Install the changes workflow into a repository: the settings, the templates,
-# the skill, a pointer block in AGENTS.md and an import in CLAUDE.md. It never
+# the skill, a pointer block in AGENTS.md and an import in CLAUDE.md. Everything
+# it copies comes from scaffold/, which has the same layout as the target. It never
 # commits anything: what it installs is excluded through .git/info/exclude.
 # Run it again to update: the files it owns are overwritten.
 #
@@ -8,7 +9,10 @@
 
 set -euo pipefail
 
-SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+# The files to install, laid out as they appear in the target repository. This
+# repository's own root can be a target too, so nothing is copied from there.
+SCAFFOLD="$SRC/scaffold"
 SKILL="changes-workflow"
 DIR=".changes-workflow"
 START_MARK="<!-- changes-workflow:start -->"
@@ -94,9 +98,12 @@ parse_arguments() {
       echo "Warning: the store $STORE is not a git repository; check the --store path."
     fi
   fi
-  if [ "$TARGET" = "$SRC" ] || [ "$STORE" = "$SRC" ]; then
-    echo "Error: cannot install into this repository itself" >&2; exit 1
-  fi
+  local f
+  for f in "$TARGET" "$STORE"; do
+    case "$f/" in "$SCAFFOLD"/*)
+      echo "Error: cannot install into scaffold/, the source of the installed files" >&2; exit 1 ;;
+    esac
+  done
 }
 
 # The settings the skill reads. Every repository, the store too, has a name in
@@ -125,11 +132,11 @@ replace_folder() {
 }
 
 copy_skill_and_templates() {
-  replace_folder "$SRC/.agents/skills/$SKILL" ".agents/skills/$SKILL"
-  replace_folder "$SRC/templates" "$DIR/templates"
+  replace_folder "$SCAFFOLD/.agents/skills/$SKILL" ".agents/skills/$SKILL"
+  replace_folder "$SCAFFOLD/$DIR/templates" "$DIR/templates"
 }
 
-# AGENTS.md gets the pointer block from this repository's AGENTS.md: a new
+# AGENTS.md gets the pointer block from scaffold/AGENTS.md: a new
 # file gets only the block; in an existing one the block is replaced or added,
 # and everything else is kept.
 add_agents_block() {
@@ -138,7 +145,7 @@ add_agents_block() {
     $0 == s { inside = 1 }
     inside { print }
     $0 == e { inside = 0 }
-  ' "$SRC/AGENTS.md")"
+  ' "$SCAFFOLD/AGENTS.md")"
 
   if [ ! -e "$dst" ]; then
     printf '%s\n' "$block" > "$dst"
@@ -168,7 +175,7 @@ add_agents_block() {
 add_claude_import() {
   local dst="$TARGET/CLAUDE.md" tmp
   if [ ! -e "$dst" ]; then
-    cp "$SRC/CLAUDE.md" "$dst"
+    cp "$SCAFFOLD/CLAUDE.md" "$dst"
     echo "  create   CLAUDE.md"
   elif ! grep -qxF '@AGENTS.md' "$dst"; then
     tmp="$(mktemp)"

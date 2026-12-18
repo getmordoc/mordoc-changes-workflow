@@ -101,14 +101,28 @@ The agent reads the change documents and the `qa.md` and `tasks.md` for its repo
 
 ## Updating
 
-Run `install.sh` again with the same options. It overwrites its own files without asking. These are `config.yml`, the rules and the templates. To make a change that lasts, make it in mordoc-changes-workflow, not in an installed copy.
+Run `install.sh` again with the same options. It overwrites its own files without asking. These are `config.yml`, the rules and the templates. To make a change that lasts, make it in the `scaffold/` folder of mordoc-changes-workflow, not in an installed copy.
 
 ## What the install script does
+
+The script copies its files from the `scaffold/` folder, which has the same layout as an installed repository. It doesn't copy anything from the root of mordoc-changes-workflow.
 
 - Creates `.changes-workflow/` with `config.yml` and the templates.
 - Copies the agent rules to `.agents/skills/changes-workflow/` and links them from `.claude/skills/` for Claude Code.
 - Adds a short block to `AGENTS.md`, and makes `CLAUDE.md` load `AGENTS.md`. It creates these files if they don't exist, and keeps the rest of their content if they do.
 - Adds everything it creates to `.git/info/exclude`, so git ignores it. If your repository already commits `AGENTS.md` or `CLAUDE.md`, the block that the script adds to `AGENTS.md` and the line that it adds to `CLAUDE.md` show up as changes in git.
+
+## Working on mordoc-changes-workflow
+
+The files that the install script copies are in `scaffold/`. Edit them there.
+
+To use the workflow for changes to this repository, install it into the repository itself:
+
+```bash
+./install.sh --repo .
+```
+
+As in any other repository, git ignores the installed copies in `.agents/`, `.claude/` and `.changes-workflow/`. The change documents go in a `changes/` folder in this repository.
 
 ## Tests
 
