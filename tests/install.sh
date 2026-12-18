@@ -18,6 +18,8 @@ for d in store web-app docs-site single; do newrepo $d; done
 ok "syntax" 'bash -n "$SRC/install.sh"'
 ok "removed option --dry-run is unknown" '! "$SRC/install.sh" --dry-run --repo "$T/web-app" --store "$T/store" </dev/null >/dev/null 2>&1'
 ok "--store alone is refused" '! "$SRC/install.sh" --store "$T/store" </dev/null >/dev/null 2>&1'
+newrepo empty-value
+ok "an empty --store= or --repo= is refused" '! "$SRC/install.sh" --repo "$T/empty-value" --store= </dev/null >/dev/null 2>&1 && ! "$SRC/install.sh" --repo= </dev/null >/dev/null 2>&1 && [ ! -e "$T/empty-value/.changes-workflow" ]'
 ok "installing into scaffold/ is refused" '! "$SRC/install.sh" --repo "$SCAFFOLD" </dev/null >/dev/null 2>&1 && ! "$SRC/install.sh" --repo "$R/.agents" </dev/null >/dev/null 2>&1'
 
 echo "=== code repo"
@@ -35,7 +37,7 @@ ok "the store has the skill and templates" '[ -f "$T/store/.agents/skills/change
 ok "git sees nothing in the store (all excluded)" '[ -z "$(git -C "$T/store" status --porcelain)" ]'
 ok "no Claude settings written, repo or store" '[ ! -e "$T/web-app/.claude/settings.local.json" ] && [ ! -e "$T/store/.claude/settings.local.json" ]'
 out="$("$SRC/install.sh" --repo "$T/web-app" --store "$T/store" </dev/null)"
-ok "next steps: access to the repository and the store" 'printf "%s\n" "$out" | grep -qxF "       $TP/web-app" && printf "%s\n" "$out" | grep -qxF "       $TP/store/changes"'
+ok "next steps: access to the repository and the whole store" 'printf "%s\n" "$out" | grep -qxF "       $TP/web-app" && printf "%s\n" "$out" | grep -qxF "       $TP/store" && ! printf "%s\n" "$out" | grep -qF "$TP/store/changes"'
 ok "next steps: start a change in the store" 'printf "%s\n" "$out" | grep -q "start your agent in the store" && printf "%s\n" "$out" | grep -qxF "       $TP/store"'
 
 echo "=== working in the store itself"
@@ -103,13 +105,17 @@ mv "$T/moved" "$T/elsewhere/moved"
 out="$("$SRC/install.sh" --repo "$T/elsewhere/moved" --store "$T/store" </dev/null)"
 ok "a moved folder gets its new path" 'grep -qxF "moved: \"../elsewhere/moved\"" "$T/store/.changes-workflow/repositories.yml" && [ "$(grep -c "^moved:" "$T/store/.changes-workflow/repositories.yml")" = 1 ]'
 ok "a moved folder gives a warning" 'printf "%s\n" "$out" | grep -qxF "Warning: the store linked moved to ../moved, which no longer exists. It now links to ../elsewhere/moved."'
-newrepo tilde
-"$SRC/install.sh" --repo "$T/tilde" --store "$T/store" </dev/null >/dev/null
-sed -i.bak "s|^tilde: .*|tilde: \"$TP/tilde\"|" "$T/store/.changes-workflow/repositories.yml" && rm -f "$T/store/.changes-workflow/repositories.yml.bak"
+# Entries written by hand, with an absolute path and with a path that starts with ~.
+newrepo absolute; newrepo home-relative
+"$SRC/install.sh" --repo "$T/absolute" --store "$T/store" </dev/null >/dev/null
+"$SRC/install.sh" --repo "$T/home-relative" --store "$T/store" </dev/null >/dev/null
+sed -i.bak -e "s|^absolute: .*|absolute: \"$TP/absolute\"|" -e "s|^home-relative: .*|home-relative: \"~/home-relative\"|" "$T/store/.changes-workflow/repositories.yml" && rm -f "$T/store/.changes-workflow/repositories.yml.bak"
 echo "# my note" >> "$T/store/.changes-workflow/repositories.yml"
-"$SRC/install.sh" --repo "$T/tilde" --store "$T/store" </dev/null >/dev/null
+"$SRC/install.sh" --repo "$T/absolute" --store "$T/store" </dev/null >/dev/null
+HOME="$T" "$SRC/install.sh" --repo "$T/home-relative" --store "$T/store" </dev/null >/dev/null
 "$SRC/install.sh" --repo "$T/store" </dev/null >/dev/null
-ok "an entry written by hand is kept when it points to the folder" 'grep -qxF "tilde: \"$TP/tilde\"" "$T/store/.changes-workflow/repositories.yml"'
+ok "an absolute path written by hand is kept" 'grep -qxF "absolute: \"$TP/absolute\"" "$T/store/.changes-workflow/repositories.yml"'
+ok "a path with ~ written by hand is kept" 'grep -qxF "home-relative: \"~/home-relative\"" "$T/store/.changes-workflow/repositories.yml"'
 ok "other edits to repositories.yml are kept" 'grep -qxF "# my note" "$T/store/.changes-workflow/repositories.yml"'
 
 echo "=== this repository as its own target"
@@ -133,7 +139,7 @@ ok "skill and templates come from scaffold/" 'diff -r "$R/.agents/skills/changes
 
 echo "=== warnings and temporary files"
 mkdir -p "$T/not-a-repo"; newrepo scratch
-ok "warns when the store is not a git repository" '"$SRC/install.sh" --repo "$T/scratch" --store "$T/not-a-repo" </dev/null | grep -q "is not a git repository; check the --store path"'
+ok "warns when the store is not a git repository" '"$SRC/install.sh" --repo "$T/scratch" --store "$T/not-a-repo" </dev/null | grep -qF "isn'"'"'t a git repository. Check the --store path."'
 before=$(ls "${TMPDIR:-/tmp}" | wc -l)
 "$SRC/install.sh" --repo "$T/docs-site" --store "$T/store" </dev/null >/dev/null
 after=$(ls "${TMPDIR:-/tmp}" | wc -l)

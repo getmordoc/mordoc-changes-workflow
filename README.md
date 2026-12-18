@@ -83,7 +83,7 @@ cd mordoc-changes-workflow
 
 The install script also sets up the store, so you can run an agent there too.
 
-Make sure your agent has access to both the repository and the store's `changes/` folder. When it plans a change in the store, it also needs access to the repositories that the change touches.
+Make sure your agent has access to both the repository and the store. When it plans a change in the store, it also needs access to the repositories that the change touches.
 
 ## How the repositories are linked
 
@@ -103,7 +103,7 @@ mordoc-docs: "../mordoc-docs"
 
 An agent in the store looks up a repository's folder in `repositories.yml`, so it can read the code before it writes the plan, `qa.md` and `tasks.md`. An agent in `mordoc-docs` follows `store` to the store and finds the other repositories in the same file.
 
-If you move a repository, install it again with the same `--store`. The script updates its path and prints a warning. Repository names come from folder names, so the script refuses to add a folder whose name `repositories.yml` already uses for another folder that still exists.
+If you move a repository, install it again with the same `--store`. The script updates its path and prints a warning. Repository names come from folder names, so two folders can have the same name. If another folder that still exists already uses the same name in `repositories.yml`, the script stops with an error.
 
 ## Starting a change
 
@@ -131,13 +131,17 @@ The script copies its files from the `scaffold/` folder. It doesn't copy anythin
 - `scaffold/repository/` goes into every repository. Its `config.yml` is a template: the script fills in the store's path and the repository's name.
 - `scaffold/store/` goes on top of it in a store, which is any repository that you install without `--store`. It holds the starting `repositories.yml`.
 
-In each repository, the script:
+In every repository, the script:
 
 - Creates `.changes-workflow/` with `config.yml` and the templates.
-- In a store, creates `.changes-workflow/repositories.yml` if it doesn't exist yet. When you install a repository with `--store`, it adds that repository to the store's `repositories.yml`.
 - Copies the agent rules to `.agents/skills/changes-workflow/` and links them from `.claude/skills/` for Claude Code.
 - Adds a short block to `AGENTS.md`, and makes `CLAUDE.md` load `AGENTS.md`. It creates these files if they don't exist, and keeps the rest of their content if they do.
-- Adds everything it creates to `.git/info/exclude`, so git ignores it. If your repository already commits `AGENTS.md` or `CLAUDE.md`, the block that the script adds to `AGENTS.md` and the line that it adds to `CLAUDE.md` show up as changes in git.
+- Adds everything it creates to `.git/info/exclude`, so git ignores it. If your repository already commits `AGENTS.md` or `CLAUDE.md`, git shows the changes that the script makes to them.
+
+In a store, the script also:
+
+- Creates `.changes-workflow/repositories.yml` if it doesn't exist yet, and adds the store itself to it.
+- Adds each repository that you install with `--store` to that file.
 
 ## Working on mordoc-changes-workflow
 

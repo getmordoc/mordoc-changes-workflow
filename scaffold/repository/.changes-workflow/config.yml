@@ -1,5 +1,5 @@
 # Written by mordoc-changes-workflow's install.sh: this repository uses the changes workflow.
-# The store's folder with a folder for each change.
+# The path to the store's changes/ folder, which has a folder for each change.
 store: "{{STORE}}"
-# This repository's name in the store: its qa.md and tasks.md go in <store>/<change>/<repository>/.
+# The name of this repository. Its qa.md and tasks.md go in <store>/<change>/<repository>/.
 repository: "{{REPOSITORY}}"
