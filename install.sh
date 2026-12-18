@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Installs the changes workflow into a repository. It copies the skill and the
 # templates, writes the settings, adds a block to AGENTS.md and makes CLAUDE.md
-# load AGENTS.md. Every file comes from scaffold/repository/. A store also gets
-# the files in scaffold/store/. Both folders have the same layout as the
+# load AGENTS.md. Every file comes from install/repository/. A store also gets
+# the files in install/store/. Both folders have the same layout as the
 # repository that the script installs into.
 #
 # The script never commits anything. It adds the files that it installs to
@@ -16,10 +16,10 @@ set -euo pipefail
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 # The files to install, laid out as they appear in the target repository. This
 # repository's own root can be a target too, so nothing is copied from there.
-SCAFFOLD="$SRC/scaffold"
+INSTALL_FILES="$SRC/install"
 # repository/ goes into every repository. store/ goes on top of it in a store.
-REPOSITORY_LAYER="$SCAFFOLD/repository"
-STORE_LAYER="$SCAFFOLD/store"
+REPOSITORY_LAYER="$INSTALL_FILES/repository"
+STORE_LAYER="$INSTALL_FILES/store"
 SKILL="changes-workflow"
 DIR=".changes-workflow"
 START_MARK="<!-- changes-workflow:start -->"
@@ -109,8 +109,8 @@ parse_arguments() {
   fi
   local f
   for f in "$TARGET" "$STORE"; do
-    case "$f/" in "$SCAFFOLD"/*)
-      echo "Error: you can't install into scaffold/, because it holds the files that the script installs." >&2; exit 1 ;;
+    case "$f/" in "$INSTALL_FILES"/*)
+      echo "Error: --repo and --store can't point into install/, because that folder holds the files that the script installs." >&2; exit 1 ;;
     esac
   done
 }
@@ -251,7 +251,7 @@ copy_skill_and_templates() {
   replace_folder "$REPOSITORY_LAYER/$DIR/templates" "$DIR/templates"
 }
 
-# Adds the block from scaffold/repository/AGENTS.md to AGENTS.md. A new file
+# Adds the block from install/repository/AGENTS.md to AGENTS.md. A new file
 # gets only the block. In an existing file, the script replaces the block or
 # adds it at the end, and keeps everything else.
 add_agents_block() {

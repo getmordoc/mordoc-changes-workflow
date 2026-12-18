@@ -122,14 +122,14 @@ The agent reads the change documents and the `qa.md` and `tasks.md` for its repo
 
 ## Updating
 
-Run `install.sh` again with the same options. It overwrites its own files without asking. These are `config.yml`, the rules and the templates. It keeps `repositories.yml`, and only adds or updates the line for the repository that you install. To make a change that lasts, make it in the `scaffold/` folder of mordoc-changes-workflow, not in an installed copy.
+Run `install.sh` again with the same options. It overwrites its own files without asking. These are `config.yml`, the rules and the templates. It keeps `repositories.yml`, and only adds or updates the line for the repository that you install. To make a change that lasts, make it in the `install/` folder of mordoc-changes-workflow, not in an installed copy.
 
 ## What the install script does
 
-The script copies its files from the `scaffold/` folder. It doesn't copy anything from the root of mordoc-changes-workflow. The `scaffold/` folder has two layers, and each has the same layout as an installed repository:
+The script copies its files from the `install/` folder. It doesn't copy anything from the root of mordoc-changes-workflow. The `install/` folder has two layers, and each has the same layout as an installed repository:
 
-- `scaffold/repository/` goes into every repository. Its `config.yml` is a template: the script fills in the store's path and the repository's name.
-- `scaffold/store/` goes on top of it in a store, which is any repository that you install without `--store`. It holds the starting `repositories.yml`.
+- `install/repository/` goes into every repository. Its `config.yml` is a template: the script fills in the store's path and the repository's name.
+- `install/store/` goes on top of it in a store, which is any repository that you install without `--store`. It holds the starting `repositories.yml`.
 
 In every repository, the script:
 
@@ -145,7 +145,7 @@ In a store, the script also:
 
 ## Working on mordoc-changes-workflow
 
-The files that the install script copies are in `scaffold/repository/` and `scaffold/store/`. Edit them there.
+The files that the install script copies are in `install/repository/` and `install/store/`. Edit them there.
 
 To use the workflow for changes to this repository, install it into the repository itself:
 

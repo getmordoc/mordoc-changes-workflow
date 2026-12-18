@@ -2,8 +2,8 @@
 # Tests install.sh in throwaway repositories: a store, repositories that use it,
 # and a repository that is its own store. Run: tests/install.sh
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SCAFFOLD="$SRC/scaffold"
-R="$SCAFFOLD/repository"
+INSTALL_FILES="$SRC/install"
+R="$INSTALL_FILES/repository"
 T="$(mktemp -d)"
 TP="$(cd "$T" && pwd -P)"   # the physical path, as install.sh prints it
 trap 'rm -rf "$T"' EXIT
@@ -20,7 +20,7 @@ ok "removed option --dry-run is unknown" '! "$SRC/install.sh" --dry-run --repo "
 ok "--store alone is refused" '! "$SRC/install.sh" --store "$T/store" </dev/null >/dev/null 2>&1'
 newrepo empty-value
 ok "an empty --store= or --repo= is refused" '! "$SRC/install.sh" --repo "$T/empty-value" --store= </dev/null >/dev/null 2>&1 && ! "$SRC/install.sh" --repo= </dev/null >/dev/null 2>&1 && [ ! -e "$T/empty-value/.changes-workflow" ]'
-ok "installing into scaffold/ is refused" '! "$SRC/install.sh" --repo "$SCAFFOLD" </dev/null >/dev/null 2>&1 && ! "$SRC/install.sh" --repo "$R/.agents" </dev/null >/dev/null 2>&1'
+ok "installing into install/ is refused" '! "$SRC/install.sh" --repo "$INSTALL_FILES" </dev/null >/dev/null 2>&1 && ! "$SRC/install.sh" --repo "$R/.agents" </dev/null >/dev/null 2>&1'
 
 echo "=== code repo"
 "$SRC/install.sh" --repo "$T/web-app" --store "$T/store" </dev/null >/dev/null
@@ -125,17 +125,17 @@ mkdir -p "$T/self"
 git -C "$T/self" init -q && git -C "$T/self" add -A && git -C "$T/self" -c user.name=t -c user.email=t@t commit -qm init
 "$T/self/install.sh" --repo "$T/self" </dev/null >/dev/null
 ok "self-install is allowed and installs the skill" '[ -f "$T/self/.agents/skills/changes-workflow/SKILL.md" ] && [ -f "$T/self/.claude/skills/changes-workflow/SKILL.md" ]'
-ok "self-install leaves scaffold/ unchanged" 'diff -r "$SCAFFOLD" "$T/self/scaffold" >/dev/null'
+ok "self-install leaves install/ unchanged" 'diff -r "$INSTALL_FILES" "$T/self/install" >/dev/null'
 
-echo "=== installed files come only from scaffold/"
+echo "=== installed files come only from install/"
 printf '<!-- changes-workflow:start -->\nROOT ONLY\n<!-- changes-workflow:end -->\n' > "$T/self/AGENTS.md"
 echo "ROOT ONLY" > "$T/self/CLAUDE.md"
 echo "root only" >> "$T/self/.agents/skills/changes-workflow/workflow.md"
 echo "root only" > "$T/self/.changes-workflow/templates/root-only.md"
 newrepo from-copy
 "$T/self/install.sh" --repo "$T/from-copy" </dev/null >/dev/null
-ok "AGENTS.md and CLAUDE.md come from scaffold/" 'cmp -s "$R/AGENTS.md" "$T/from-copy/AGENTS.md" && cmp -s "$R/CLAUDE.md" "$T/from-copy/CLAUDE.md"'
-ok "skill and templates come from scaffold/" 'diff -r "$R/.agents/skills/changes-workflow" "$T/from-copy/.agents/skills/changes-workflow" >/dev/null && diff -r "$R/.changes-workflow/templates" "$T/from-copy/.changes-workflow/templates" >/dev/null'
+ok "AGENTS.md and CLAUDE.md come from install/" 'cmp -s "$R/AGENTS.md" "$T/from-copy/AGENTS.md" && cmp -s "$R/CLAUDE.md" "$T/from-copy/CLAUDE.md"'
+ok "skill and templates come from install/" 'diff -r "$R/.agents/skills/changes-workflow" "$T/from-copy/.agents/skills/changes-workflow" >/dev/null && diff -r "$R/.changes-workflow/templates" "$T/from-copy/.changes-workflow/templates" >/dev/null'
 
 echo "=== warnings and temporary files"
 mkdir -p "$T/not-a-repo"; newrepo scratch
