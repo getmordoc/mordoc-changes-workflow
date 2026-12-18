@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Install the changes workflow into a repository: the settings, the templates,
 # the skill, a pointer block in AGENTS.md and an import in CLAUDE.md. Everything
-# it copies comes from scaffold/, which has the same layout as the target. It never
+# it copies comes from scaffold/repository/, and in a store also from
+# scaffold/store/; both have the same layout as the target. It never
 # commits anything: what it installs is excluded through .git/info/exclude.
 # Run it again to update: the files it owns are overwritten.
 #
@@ -13,6 +14,9 @@ SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 # The files to install, laid out as they appear in the target repository. This
 # repository's own root can be a target too, so nothing is copied from there.
 SCAFFOLD="$SRC/scaffold"
+# repository/ goes into every repository; store/ goes on top of it in a store.
+REPOSITORY_LAYER="$SCAFFOLD/repository"
+STORE_LAYER="$SCAFFOLD/store"
 SKILL="changes-workflow"
 DIR=".changes-workflow"
 START_MARK="<!-- changes-workflow:start -->"
@@ -106,18 +110,115 @@ parse_arguments() {
   done
 }
 
+# A file from the scaffold with {{STORE}} and {{REPOSITORY}} filled in. The
+# values are read from the environment, so no character in them is special.
+render_template() {
+  STORE_VALUE="$CHANGES" REPOSITORY_VALUE="$(basename "$TARGET")" awk '
+    function fill(line, key, value,   i) {
+      while ((i = index(line, key)) > 0)
+        line = substr(line, 1, i - 1) value substr(line, i + length(key))
+      return line
+    }
+    {
+      $0 = fill($0, "{{STORE}}", ENVIRON["STORE_VALUE"])
+      print fill($0, "{{REPOSITORY}}", ENVIRON["REPOSITORY_VALUE"])
+    }
+  ' "$1" > "$2"
+}
+
 # The settings the skill reads. Every repository, the store too, has a name in
 # the store: its folder name.
 write_config() {
   mkdir -p "$TARGET/$DIR"
-  {
-    echo "# Written by mordoc-changes-workflow's install.sh: this repository uses the changes workflow."
-    echo "# The store's folder with a folder for each change."
-    echo "store: \"$CHANGES\""
-    echo "# This repository's name in the store: its qa.md and tasks.md go in <store>/<change>/<repository>/."
-    echo "repository: \"$(basename "$TARGET")\""
-  } > "$TARGET/$DIR/config.yml"
+  render_template "$REPOSITORY_LAYER/$DIR/config.yml" "$TARGET/$DIR/config.yml"
   echo "  write    $DIR/config.yml"
+}
+
+# The path of a repository in a store's repositories.yml, as written there:
+# relative to the store's root folder, absolute, or starting with ~.
+repository_path() {
+  local file="$1/$DIR/repositories.yml"
+  [ -f "$file" ] || return 0
+  awk -v n="$2" '
+    index($0, n ":") == 1 {
+      path = substr($0, length(n) + 2); sub(/^[[:space:]]*/, "", path)
+      sub(/[[:space:]]*$/, "", path); gsub(/^"|"$/, "", path)
+      print path; exit
+    }
+  ' "$file"
+}
+
+# The absolute path of an entry in repositories.yml, or nothing when its
+# folder doesn't exist.
+resolve_entry() {
+  local root="$1" path="$2"
+  case "$path" in
+    "~"|"~/"*) path="$HOME${path#\~}" ;;
+    /*) ;;
+    *) path="$root/$path" ;;
+  esac
+  (cd "$path" 2>/dev/null && pwd -P) || true
+}
+
+# How the store's map knows a repository folder: new (not in the map), same
+# (already linked), moved (its old folder no longer exists) or clash (the name
+# belongs to another folder that still exists).
+repository_state() {
+  local root="$1" folder="$2" path old
+  path="$(repository_path "$root" "$(basename "$folder")")"
+  [ -n "$path" ] || { echo new; return 0; }
+  old="$(resolve_entry "$root" "$path")"
+  if [ -z "$old" ]; then echo moved
+  elif [ "$old" = "$folder" ]; then echo same
+  else echo clash
+  fi
+}
+
+# Repository names come from folder names, so they can clash. Check them
+# before anything is installed, so a clash changes nothing.
+check_repository_names() {
+  local root="${STORE:-$TARGET}" folder name
+  for folder in "$root" "$TARGET"; do
+    [ "$(repository_state "$root" "$folder")" = clash ] || continue
+    name="$(basename "$folder")"
+    echo "Error: the store already links $name to $(repository_path "$root" "$name"), another folder." >&2
+    echo "Rename one of the folders, or remove $name from $root/$DIR/repositories.yml." >&2
+    exit 1
+  done
+}
+
+# Link a repository folder in the store's repositories.yml. Only its own line
+# changes, so everything else in the file is kept.
+link_repository() {
+  local root="$1" folder="$2" file="$1/$DIR/repositories.yml" name path tmp
+  name="$(basename "$folder")"
+  path="$(relative_path "$root" "$folder")"
+  case "$(repository_state "$root" "$folder")" in
+    same) return 0 ;;
+    moved) echo "Warning: the store linked $name to $(repository_path "$root" "$name"), which no longer exists. It now links to $path." ;;
+    clash) echo "Error: the store already links $name to another folder." >&2; exit 1 ;;
+  esac
+  tmp="$(mktemp)"
+  awk -v n="$name" -v line="$name: \"$path\"" '
+    index($0, n ":") == 1 { print line; done = 1; next }
+    { print }
+    END { if (!done) print line }
+  ' "$file" > "$tmp"
+  cat "$tmp" > "$file"   # keeps the file's permissions
+  rm -f "$tmp"
+  echo "  link     $name in the store's $DIR/repositories.yml"
+}
+
+# A repository installed without --store is a store: it gets the store layer
+# and links itself.
+install_store_layer() {
+  [ -z "$STORE" ] || return 0
+  local file="$TARGET/$DIR/repositories.yml"
+  if [ ! -e "$file" ]; then
+    cp "$STORE_LAYER/$DIR/repositories.yml" "$file"
+    echo "  create   $DIR/repositories.yml"
+  fi
+  link_repository "$TARGET" "$TARGET"
 }
 
 # Replace a folder the script owns with a fresh copy, so files that are no
@@ -132,11 +233,11 @@ replace_folder() {
 }
 
 copy_skill_and_templates() {
-  replace_folder "$SCAFFOLD/.agents/skills/$SKILL" ".agents/skills/$SKILL"
-  replace_folder "$SCAFFOLD/$DIR/templates" "$DIR/templates"
+  replace_folder "$REPOSITORY_LAYER/.agents/skills/$SKILL" ".agents/skills/$SKILL"
+  replace_folder "$REPOSITORY_LAYER/$DIR/templates" "$DIR/templates"
 }
 
-# AGENTS.md gets the pointer block from scaffold/AGENTS.md: a new
+# AGENTS.md gets the pointer block from scaffold/repository/AGENTS.md: a new
 # file gets only the block; in an existing one the block is replaced or added,
 # and everything else is kept.
 add_agents_block() {
@@ -145,7 +246,7 @@ add_agents_block() {
     $0 == s { inside = 1 }
     inside { print }
     $0 == e { inside = 0 }
-  ' "$SCAFFOLD/AGENTS.md")"
+  ' "$REPOSITORY_LAYER/AGENTS.md")"
 
   if [ ! -e "$dst" ]; then
     printf '%s\n' "$block" > "$dst"
@@ -175,7 +276,7 @@ add_agents_block() {
 add_claude_import() {
   local dst="$TARGET/CLAUDE.md" tmp
   if [ ! -e "$dst" ]; then
-    cp "$SCAFFOLD/CLAUDE.md" "$dst"
+    cp "$REPOSITORY_LAYER/CLAUDE.md" "$dst"
     echo "  create   CLAUDE.md"
   elif ! grep -qxF '@AGENTS.md' "$dst"; then
     tmp="$(mktemp)"
@@ -233,6 +334,7 @@ install_store() {
   echo
   echo "Setting up the store itself"
   CHANGES_WORKFLOW_IN_STORE=1 "$SRC/install.sh" --repo "$STORE"
+  link_repository "$STORE" "$TARGET"
 }
 
 print_next_steps() {
@@ -255,11 +357,13 @@ print_next_steps() {
 }
 
 parse_arguments "$@"
+check_repository_names
 AGENTS_EXISTED=0; [ -e "$TARGET/AGENTS.md" ] && AGENTS_EXISTED=1
 CLAUDE_EXISTED=0; [ -e "$TARGET/CLAUDE.md" ] && CLAUDE_EXISTED=1
 
 echo "Installing the changes workflow into $TARGET"
 write_config
+install_store_layer
 copy_skill_and_templates
 add_agents_block
 add_claude_import

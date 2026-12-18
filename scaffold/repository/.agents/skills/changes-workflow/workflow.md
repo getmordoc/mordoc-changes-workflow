@@ -37,10 +37,10 @@ Write these documents:
 
 ## 2. Technical plan
 
-Work in the store. Write the documents as [writing.md](writing.md) describes. Get each document approved before you write the next one.
+Work in the store. Find the folder of each repository that the change touches as [SKILL.md](SKILL.md) describes, and read its code before you write the documents for it. Write the documents as [writing.md](writing.md) describes. Get each document approved before you write the next one.
 
-1. `plan.md`: what must be built, and the technical decisions. Check that every repository in the plan has the workflow installed, which means it has `.changes-workflow/config.yml`. If a repository doesn't have it, stop and tell the user.
-2. `qa.md` and `tasks.md` for each repository. Put them in `<change>/<repository>/`. Plan the tests as [testing.md](testing.md) describes.
+1. `plan.md`: what must be built, and the technical decisions. Check that every repository in the plan is in the store's `repositories.yml` and has the workflow installed, which means its folder has `.changes-workflow/config.yml`. If a repository doesn't, stop and tell the user.
+2. `qa.md` and `tasks.md` for each repository. Put them in `<change>/<repository>/`. Plan the tests as [testing.md](testing.md) describes, with the test framework and folders that the repository already uses.
 
 ## 3. Build
 
