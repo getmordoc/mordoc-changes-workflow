@@ -9,12 +9,15 @@ description: Specify, plan, build, test and review a small change with a few sho
 
 The store is the git repository that holds the change documents. Each repository that uses this workflow has a `.changes-workflow/` folder in its root. It contains:
 
-- `config.yml`, with two settings:
+- `config.yml`, with these settings:
   - `store`: the path to the `changes/` folder in the store, which holds all changes.
   - `repository`: the name of this repository. Each change has a subfolder with this name.
 - `templates/`: the templates for the change documents.
+- `repositories.yml`: only in the store. It links the name of each repository that uses the store to the repository's local folder, such as `mordoc-docs: "../mordoc-docs"`. A relative path starts at the store's root folder.
 
-If the repository has no `.changes-workflow/` folder, it doesn't use this workflow. Stop, and tell the user to install it first.
+If the repository has no `.changes-workflow/` folder, it doesn't use this workflow. Stop and tell the user to install the workflow first.
+
+To find the folder of another repository, open the store's `repositories.yml`. It is in the `.changes-workflow/` folder next to the `changes/` folder that `store` points to. Look up the repository's name there. If the name is missing, or its folder doesn't exist, ask the user where the repository is. Don't search for it.
 
 Each change has its own folder in the store:
 

@@ -1,0 +1,4 @@
+# The local folder of each repository that uses this store, such as
+# mordoc-docs: "../mordoc-docs". A relative path starts at this repository's
+# root folder. install.sh adds a repository when you install it with --store.
+# You may edit this file: install.sh keeps your changes.
