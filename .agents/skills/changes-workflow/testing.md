@@ -1,16 +1,16 @@
 # Writing tests
 
-Tests prove that the change works. They keep proving it when the code changes later. These rules apply to the tests that a task adds. Use the test framework and folder layout that the repository already uses. Write the kinds of tests that `qa.md` asks for.
+Tests prove that the change works and keep proving it when the code changes later. These rules apply to the tests that a task adds. Use the test framework and folder layout that the repository already uses. Write the kinds of tests that `qa.md` asks for.
 
 ## Functional tests: does the feature work?
 
-Use the program the way a user does. Check what the user gets, such as the output, the files that are written, or the answer. Don't depend on how the code works inside. Then the test still passes when that code is rewritten.
+Use the program the way a user does. Check what the user gets, such as the output, the files that are written, or the answer. Don't depend on how the code works inside, so that the test still passes when that code is rewritten.
 
 Write one functional test for each acceptance criterion in this repository's `qa.md`.
 
 ## Unit tests: does this function do what it should?
 
-Call one public function, and check what it returns. Test the detailed rules and the edge cases here, such as an empty input or a maximum value. Don't test private functions. Then a test only breaks when the behavior of the public function changes.
+Call one public function, and check what it returns. Test the detailed rules and the edge cases here, such as an empty input or a maximum value. Don't test private functions, so that a test breaks only when the behavior of the public function changes.
 
 ## What to test where
 
@@ -26,5 +26,5 @@ Test each case only once:
 ## Every test
 
 - The name of the test says which behavior it checks. Write "a site with errors stops the build and lists every problem once", not "errors test". Together, the test names describe what the system does.
-- A test for a bug fix follows the steps to reproduce the problem. It fails without the fix.
+- A test for a bug fix follows the steps to reproduce the problem and fails without the fix.
 - If a test sometimes fails and sometimes passes, find the cause. Don't just run it again.
