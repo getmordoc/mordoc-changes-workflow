@@ -1,6 +1,6 @@
 # <Change title>
 
-<What goes wrong and why, so anyone can judge how bad it is and when to fix it. Remove this line.>
+<What goes wrong and why, so that anyone can judge how bad it is and when to fix it. Remove this line.>
 
 ## Problem
 <What goes wrong, where and for whom, in one to three sentences, such as "The menu button does nothing on a narrow screen.">
@@ -14,7 +14,7 @@
 - **What should happen:** <What should happen instead>
 
 ## Cause
-- <What in the code causes the problem, with the file or module, and how it explains every symptom above>
+- <What in the code causes the problem. Name the file or module, and explain how the cause accounts for every symptom above.>
 
 ## Severity and Priority
 - **Severity:** <How bad it is, and for whom, such as "High: no user on a narrow screen can reach the menu.">

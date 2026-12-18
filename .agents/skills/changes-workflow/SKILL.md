@@ -1,16 +1,16 @@
 ---
 name: changes-workflow
-description: Specify, plan, build, test and review a small change with a few short documents - a proposal or problem, a specification, a technical plan, a QA plan and tasks. Use this skill when you start, specify, plan, build or review a feature, bug fix or refactoring that has a change folder.
+description: Specify, plan, build, test and review a small change with a few short documents: a proposal or a problem, a specification, a technical plan, a QA plan and a task list. Use this skill when you start, specify, plan, build or review a feature, bug fix or refactoring that has a change folder.
 ---
 
 # Changes workflow
 
 ## Where things are
 
-Each repository that uses this workflow has a `.changes-workflow/` folder in its root. It contains:
+The store is the git repository that holds the change documents. Each repository that uses this workflow has a `.changes-workflow/` folder in its root. It contains:
 
 - `config.yml`, with two settings:
-  - `store`: the path to the `changes/` folder in the store. That folder holds all changes.
+  - `store`: the path to the `changes/` folder in the store, which holds all changes.
   - `repository`: the name of this repository. Each change has a subfolder with this name.
 - `templates/`: the templates for the change documents.
 
@@ -23,7 +23,7 @@ Each change has its own folder in the store:
 ├── proposal.md     what we want and why
 ├── problem.md      what is broken, how to reproduce it, and why
 ├── spec.md         the requirements and acceptance criteria
-├── plan.md         what must be built, and the decisions
+├── plan.md         what must be built, and the technical decisions
 └── <repository>/   one folder for each repository the change touches
     ├── qa.md       how to test the change in that repository
     └── tasks.md    the tasks for that repository
@@ -48,12 +48,12 @@ A **problem** is something that goes wrong. It starts with `problem.md`. Its typ
 
 ## Names
 
-The change folder is named `<type>-<short-name>`, such as `feat-pdf-export`. The branches in the store and in each repository have the same name.
+The change folder is named `<type>-<short-name>`, such as `feat-pdf-export`. The change's branch in the store and in each repository has the same name as the folder.
 
 ## When the change folder doesn't exist
 
-- When you specify a new change, create its folder. Create its documents from the templates.
-- When you build or review a change, don't create the folder. Tell the user that it is missing. The store probably has another branch checked out.
+- When you specify a new change, create its folder and create its documents from the templates.
+- When you build or review a change, don't create the folder. Tell the user that the folder is missing. This usually means that the store has another branch checked out.
 
 ## How to work
 

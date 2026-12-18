@@ -3,10 +3,10 @@
 Focus on the task. You may also change other code if that makes the task's code better, for example by moving shared code into one function. Propose bigger improvements separately. Follow the conventions of the repository, such as its naming, structure and code style.
 
 - Fix the cause of a problem, not only the symptom.
-- Don't use workarounds. Don't hide problems or errors.
+- Don't use workarounds, and don't hide problems or errors.
 - Don't print problems inside a function. Return them, so the caller can report them.
-- If the same problem also exists in other places, say where. Don't fix it there.
-- If you don't know how to fix something properly, ask first.
+- If the same problem exists in other places, say where, but don't fix it there.
+- If you don't know how to fix something without a workaround, ask first.
 - If it's unclear what the code should do, ask. Don't guess.
 - Build only what was asked. Propose extra features separately.
 - Before you write new code, check whether existing code already does the job. If it does, use it.
