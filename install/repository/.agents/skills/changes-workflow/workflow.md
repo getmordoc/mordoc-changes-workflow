@@ -1,6 +1,6 @@
 # Workflow
 
-A change goes through six steps. The user reviews the change three times: what and why after step 1, how after step 2, and the pull request in step 5. Steps 2 and 3 start only when the user has approved the documents of the step before. In between, you work without asking, except in the cases that the steps name.
+A change goes through five steps. The user reviews the change three times: the specification before step 2, the technical plan before step 3, and the pull request in step 4. Steps 2 and 3 start only when the user has approved the documents of the step before. Between these reviews, you work without asking, except in the cases that the steps describe.
 
 These rules apply to every step:
 
@@ -8,7 +8,7 @@ These rules apply to every step:
 - Ask the user before you create a branch, push a branch or open a pull request.
 - Don't commit without permission. The commits of step 3 are the exception: the user's approval in step 2 allows them.
 
-## 1. Specify
+## 1. Specification
 
 Work in the store, on the branch with the change's name. If that branch doesn't exist yet, ask the user for permission to create it, and then create it from the store's default branch.
 
@@ -76,12 +76,12 @@ While you build, stop and ask the user only in these cases:
 - A test fails, and you can't find the cause or can't fix it within the task.
 - An approved document contains a factual mistake that changes what the system must do.
 
-## 4. Test
+### When all tasks are built
 
 When all tasks of the repository are built, check the whole change before you ask to open the pull request:
 
 1. Run every check in `qa.md` once more, including the checks of the earlier tasks.
-2. Review your own work with the points of step 5, Review. Fix a finding when the fix fits the plan, and validate and commit the fix as step 3 describes. Otherwise, stop and ask the user.
+2. Review your own work with the points of step 4, Review. Fix a finding when the fix fits the plan, and test, check and commit the fix in the same way as a task. Otherwise, stop and ask the user.
 3. Report the changed files, the results of the tests and checks of each task, the deviations from the plan, the mistakes you fixed in the documents, and the findings of your own review that remain. Then ask the user before you push and open the pull request.
 
 When the pull request is open, run the checks that need it, such as a check that runs on the pull request, and add their results to `tasks.md` and the pull request.
@@ -92,7 +92,7 @@ In the pull request:
 - Describe any deviations from the plan, the mistakes you fixed in the documents, the findings of your own review that remain, and any remaining risks.
 - Say where this repository's change documents are, such as `my-changes-store/changes/feat-short-name/web-app`. Write it as plain text, not as a link.
 
-## 5. Review
+## 4. Review
 
 The reviewer should preferably be someone who didn't build the change. As the reviewer, read all of the change's documents and the code on the change's branch in each repository. Check these points:
 
@@ -109,6 +109,6 @@ List each finding, with the most important one first. For each finding, say:
 
 If there are no findings, say so. Don't fix anything during the review.
 
-## 6. Sign-off
+## 5. Sign-off
 
 Fix each finding as described in step 3, Build. The fix is then reviewed again. The change is signed off when the review has no findings left.

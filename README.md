@@ -133,7 +133,7 @@ When you have approved them, the agent writes `plan.md`, and then `qa.md` and `t
 
 The agent reads the change documents and the `qa.md` and `tasks.md` for its repository, and creates the change's branch in that repository after asking you. It then builds all tasks in order, without asking for approval before each task. After each task, it runs the tests and the checks in `qa.md` that the task names, writes their results in `tasks.md`, and commits the task when they pass. It doesn't push.
 
-The agent stops and asks you only in the cases that step 3 of its rules lists, such as a deviation from the plan or a check with an unexpected result, and after a task that you marked with `[pause]`. When all tasks are built, it runs every check once more, reviews its own work, and asks you before it pushes and opens the pull request. You then review the pull request.
+The agent stops and asks you only in the cases that its rules list for the build, such as a deviation from the plan or a check with an unexpected result, and after a task that you marked with `[pause]`. When all tasks are built, it runs every check once more, reviews its own work, and asks you before it pushes and opens the pull request. You then review the pull request.
 
 ## Updating
 
