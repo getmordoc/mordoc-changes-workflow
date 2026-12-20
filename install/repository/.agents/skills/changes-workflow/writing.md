@@ -26,7 +26,7 @@ When you mention a change, use its folder name, such as `feat-pdf-export`. Don't
 
 A task is a logical step in the implementation. It builds on the tasks before it and adds behavior that can be validated on its own. For example: first read and parse the content files, then check the content of each file, then report the problems in the build.
 
-- Propose the tasks. The user decides on their number and order in the review of step 2.
+- Propose the tasks. The user decides on their number and order in the review of stage 2.
 - Most changes have one to four tasks. One task for the whole change is fine, such as for a small change. Split a change into several tasks only when each task adds behavior of its own, and when that helps to validate each step, to build a risky part first, or to follow the progress.
 - Don't split tasks by file or by tool. For example, adding one workflow file and changing another are one task when together they make the tests run on GitHub.
 - After each task, the code must work and be testable. If two pieces of code depend on each other to work, such as a new function and the code that calls it, put them in the same task.

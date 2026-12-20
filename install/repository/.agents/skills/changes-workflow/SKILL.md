@@ -60,7 +60,7 @@ The change folder is named `<type>-<short-name>`, such as `feat-pdf-export`. The
 
 ## How to work
 
-- The steps from specifying to sign-off: [workflow.md](workflow.md)
+- The stages from specification to sign-off: [workflow.md](workflow.md)
 - How to write the documents: [writing.md](writing.md)
 - How to write code: [code.md](code.md)
 - How to write tests: [testing.md](testing.md)

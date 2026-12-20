@@ -1,20 +1,20 @@
 # Workflow
 
-A change goes through five steps. The user reviews the change three times: the specification before step 2, the technical plan before step 3, and the pull request in step 4. Steps 2 and 3 start only when the user has approved the documents of the step before. Between these reviews, you work without asking, except in the cases that the steps describe.
+A change goes through five stages. The user reviews the change three times: the specification before stage 2, the technical plan before stage 3, and the pull request in stage 4. Stages 2 and 3 start only when the user has approved the documents of the stage before. Between these reviews, you work without asking, except in the cases that the stages describe.
 
-These rules apply to every step:
+These rules apply to every stage:
 
 - If an approved document has to change, stop and ask the user. A factual mistake that doesn't change what the system must do, such as a wrong list of files, is the exception: fix it and report it.
 - Ask the user before you create a branch, push a branch or open a pull request.
-- Don't commit without permission. The commits of step 3 are the exception: the user's approval in step 2 allows them.
+- Don't commit without permission. The commits of stage 3 are the exception: the user's approval in stage 2 allows them.
 
 ## 1. Specification
 
 Work in the store, on the branch with the change's name. If that branch doesn't exist yet, ask the user for permission to create it, and then create it from the store's default branch.
 
-If the user didn't give the type, the short name or the goal of the change, ask for them. Don't write code in this step.
+If the user didn't give the type, the short name or the goal of the change, ask for them. Don't write code in this stage.
 
-Write the documents as [writing.md](writing.md) describes. Which documents you write depends on the type of change. When both documents are written, ask the user to review them together. If the user's answer changes one of them, also update the other one before you ask again. Start step 2 only when the user has approved both.
+Write the documents as [writing.md](writing.md) describes. Which documents you write depends on the type of change. When both documents are written, ask the user to review them together. If the user's answer changes one of them, also update the other one before you ask again. Start stage 2 only when the user has approved both.
 
 ### A proposal: feat, refactor, perf, test, docs or chore
 
@@ -25,7 +25,7 @@ We want something new or different. Write these documents:
 
 ### A problem: fix
 
-Something goes wrong, such as a bug. First find out what goes wrong, and reproduce it. Then find the cause in the code. You may add logging or make other temporary changes to find the cause, but don't fix the problem in this step. When you are done, remove all temporary changes. Nothing from this step goes into a pull request.
+Something goes wrong, such as a bug. First find out what goes wrong, and reproduce it. Then find the cause in the code. You may add logging or make other temporary changes to find the cause, but don't fix the problem in this stage. When you are done, remove all temporary changes. Nothing from this stage goes into a pull request.
 
 Write these documents:
 
@@ -42,7 +42,7 @@ Work in the store. Find the folder of each repository that the change touches as
 1. `plan.md`: an overview of how the change is built, for people to read, with a section for each repository and the decisions that set the direction. Check that every repository in the plan is in the store's `repositories.yml` and has the workflow installed, which means its folder has `.changes-workflow/config.yml`. If a repository doesn't, stop and tell the user.
 2. `qa.md` and `tasks.md` for each repository. Put them in `<change>/<repository>/`. Plan the tests as [testing.md](testing.md) describes, with the test framework and folders that the repository already uses. Propose the tasks as [writing.md](writing.md) describes. If the user already said how to split the change, such as into one task or into certain layers in a certain order, follow that.
 
-When all documents are written, ask the user to review them together. In this review, the user decides on the number and the order of the tasks, and can mark a task with `[pause]`. If the user's answer changes one document, also update the documents that depend on it before you ask again. For example, a new decision in `plan.md` can change a task. Start step 3 only when the user has approved all documents of this step.
+When all documents are written, ask the user to review them together. In this review, the user decides on the number and the order of the tasks, and can mark a task with `[pause]`. If the user's answer changes one document, also update the documents that depend on it before you ask again. For example, a new decision in `plan.md` can change a task. Start stage 3 only when the user has approved all documents of this stage.
 
 ## 3. Build
 
@@ -53,7 +53,7 @@ Before you build:
 1. Read the change documents: `proposal.md` or `problem.md`, `spec.md` and `plan.md`. Also read this repository's `qa.md` and `tasks.md`.
 2. Ask the user whether all documents are approved, unless they already told you. Don't build anything until they are.
 
-Then build all tasks in the order of `tasks.md`, starting with the first task that isn't ticked off. If the user named one task, build only that task. Don't explain a task or ask for approval before you build it: the user approved what to build in step 2. For each task:
+Then build all tasks in the order of `tasks.md`, starting with the first task that isn't ticked off. If the user named one task, build only that task. Don't explain a task or ask for approval before you build it: the user approved what to build in stage 2. For each task:
 
 1. Build the task. Make sure it works with the existing code and with the tasks that come after it. Follow `plan.md`, the decisions in `tasks.md`, [code.md](code.md) and [testing.md](testing.md). For a problem, fix the cause that `problem.md` names. You may change code of an earlier task when this task shows that it must change.
 2. Run the new tests and all existing tests. Only report a test as passed if it actually ran.
@@ -81,7 +81,7 @@ While you build, stop and ask the user only in these cases:
 When all tasks of the repository are built, check the whole change before you ask to open the pull request:
 
 1. Run every check in `qa.md` once more, including the checks of the earlier tasks.
-2. Review your own work with the points of step 4, Review. Fix a finding when the fix fits the plan, and test, check and commit the fix in the same way as a task. Otherwise, stop and ask the user.
+2. Review your own work with the points of stage 4, Review. Fix a finding when the fix fits the plan, and test, check and commit the fix in the same way as a task. Otherwise, stop and ask the user.
 3. Report the changed files, the results of the tests and checks of each task, the deviations from the plan, the mistakes you fixed in the documents, and the findings of your own review that remain. Then ask the user before you push and open the pull request.
 
 When the pull request is open, run the checks that need it, such as a check that runs on the pull request, and add their results to `tasks.md` and the pull request.
@@ -111,4 +111,4 @@ If there are no findings, say so. Don't fix anything during the review.
 
 ## 5. Sign-off
 
-Fix each finding as described in step 3, Build. The fix is then reviewed again. The change is signed off when the review has no findings left.
+Fix each finding as described in stage 3, Build. The fix is then reviewed again. The change is signed off when the review has no findings left.
