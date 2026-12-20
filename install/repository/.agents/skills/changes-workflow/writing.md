@@ -12,10 +12,30 @@ Each document has a template. The template explains what belongs in each section
 
 When you mention a change, use its folder name, such as `feat-pdf-export`. Don't link to it.
 
+## The technical plan
+
+`plan.md` is an overview of how the change is built, for people such as a product owner. They should understand how the change is built without reading the tasks.
+
+- Start with an overview of the whole change in a few sentences.
+- Write one section for each repository that the change touches. Summarize at a high level what is built there, without a list of steps, such as "The tests follow the same approach as in the mordoc repository." End the section with one sentence that says in what order the parts are built, and why when that matters. This order is the order of the tasks.
+- Write down only the decisions that set the direction of the change. If there are none, write "None".
+- Link to a system design, such as a diagram or a design document, if the change has one.
+- Don't name files, functions, settings or tests, and don't write detailed technical decisions. These belong in `tasks.md`. How the change is proven belongs in `qa.md`.
+
 ## Tasks
 
-- After each task, the code must work and be testable.
-- If two pieces of code depend on each other to work, such as a new function and the code that calls it, put them in the same task.
+A task is a logical step in the implementation. It builds on the tasks before it and adds behavior that can be validated on its own. For example: first read and parse the content files, then check the content of each file, then report the problems in the build.
+
+- Propose the tasks. The user decides on their number and order in the review of stage 2.
+- Most changes have one to four tasks. One task for the whole change is fine, such as for a small change. Split a change into several tasks only when each task adds behavior of its own, and when that helps to validate each step, to build a risky part first, or to follow the progress.
+- Don't split tasks by file or by tool. For example, adding one workflow file and changing another are one task when together they make the tests run on GitHub.
+- After each task, the code must work and be testable. If two pieces of code depend on each other to work, such as a new function and the code that calls it, put them in the same task.
+- The title says what the system can do after the task, not which files change.
+- List the concrete things to build, such as the files, the functions and the tests.
+- Name the acceptance criteria whose checks in `qa.md` prove the task. Every acceptance criterion in `qa.md` is named by at least one task. Together, the tasks implement every functional requirement, non-functional requirement and acceptance criterion of the specification.
+- Write the detailed technical decisions in the section "Decisions" at the end of `tasks.md`, each with its reason and the task it applies to.
+- A check that only proves that other code works, such as a run against broken input that must fail, belongs to the task whose code it proves. It is not a task of its own.
+- A check that can only run after the branch is pushed, such as a check on the pull request or a release, is named by the last task. Write its result when it has run.
 
 ## Style
 

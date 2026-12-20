@@ -4,34 +4,45 @@ mordoc-changes-workflow is a simple workflow for building software with AI agent
 
 We use it to build [Mordoc](https://github.com/getmordoc/mordoc). You can see real examples in [mordoc-changes-store](https://github.com/getmordoc/mordoc-changes-store).
 
-## Steps
+## Stages
 
-A change goes through these steps in order. Each document must be approved before the next step starts, so no code is written until all documents are approved.
+A change goes through five stages in order: specification, technical plan, build, review and sign-off. You review the change three times: at the end of the specification, at the end of the technical plan, and in the review stage. Between these reviews, the agent works without asking you.
 
 ```
-proposal.md or problem.md   what we want and why, or what is broken and why
+1. Specification
   │
   ▼
-spec.md                     the requirements and acceptance criteria
+2. Technical plan
   │
   ▼
-plan.md                     what must be built, and the technical decisions
+3. Build
   │
   ▼
-qa.md + tasks.md            the test plan and the tasks for each repository
+4. Review
   │
   ▼
-build                       one task at a time, each approved before it is built
-  │
-  ▼
-test                        run every check in qa.md and put the results in the pull request
-  │
-  ▼
-review                      findings go back to the build step
-  │
-  ▼
-sign-off                    no findings left
+5. Sign-off
 ```
+
+### 1. Specification
+
+The agent writes down what the change does and why. A proposal describes something new that we want, and a problem describes something that is broken. The specification lists the requirements and the acceptance criteria. You review both documents before the agent plans how to build the change.
+
+### 2. Technical plan
+
+The agent writes a short overview of how the change is built in each repository. For each repository, it also writes the tasks to build and the checks that prove the acceptance criteria. You review these documents, and you decide on the number and the order of the tasks.
+
+### 3. Build
+
+The agent builds the tasks in order. After each task, it runs the tests and the checks, writes down the results and commits the task. It stops and asks you when the work deviates from the plan or when it can't fix a failed check. At the end, it runs every check again, reviews its own work and asks you before it opens the pull request.
+
+### 4. Review
+
+You review the documents and the code in the pull request. The agent fixes your findings as it does in the build stage, and you review the fixes again.
+
+### 5. Sign-off
+
+The change is signed off when the review has no findings left.
 
 ## Where the documents live
 
@@ -42,10 +53,10 @@ changes/feat-short-name/
 ├── proposal.md     what we want and why
 ├── problem.md      what is broken, how to reproduce it, and why
 ├── spec.md         the requirements and acceptance criteria
-├── plan.md         what must be built, and the technical decisions
+├── plan.md         an overview of how the change is built, and the decisions
 └── web-app/        one folder for each repository the change touches
     ├── qa.md       how to test the change in web-app
-    └── tasks.md    the tasks for web-app, in order
+    └── tasks.md    the tasks for web-app, in order, with the details of what to build
 ```
 
 Only the change documents are committed to git. The workflow's other files stay on your machine:
@@ -110,7 +121,9 @@ If you move a repository, install it again with the same `--store`. The script u
 1. Start your agent in the store. In the single-repository setup, the store is your repository.
 2. Tell it what you want, for example "a proposal for exporting to PDF" or "a problem: login fails after a password reset".
 
-If the type or the short name is missing, the agent asks for it. After asking you, it creates a branch with the change's name, such as `feat-pdf-export`. It then writes `proposal.md` or `problem.md`, followed by `spec.md`, and asks you to approve each document before it writes the next one. Finally, it writes `plan.md`, and then `qa.md` and `tasks.md` for each repository.
+If the type or the short name is missing, the agent asks for it. After asking you, it creates a branch with the change's name, such as `feat-pdf-export`. It then writes `proposal.md` or `problem.md`, followed by `spec.md`, and asks you to review both together. For a problem, it first reproduces the problem and finds its cause.
+
+When you have approved them, the agent writes `plan.md`, and then `qa.md` and `tasks.md` for each repository, and asks you to review them together. `plan.md` is a short overview. It says what is built in each repository, in what order, and which decisions set the direction of the change. `tasks.md` holds the details. Each task is a logical step, such as "check the content of each file", and names the checks in `qa.md` that prove it. Most changes have one to four tasks. In this review you decide on the number and the order of the tasks, and you can mark a task with `[pause]` to make the agent stop after it.
 
 ## Building a change
 
@@ -118,7 +131,9 @@ If the type or the short name is missing, the agent asks for it. After asking yo
 2. Start your agent in the repository you want to work on.
 3. Tell it the name of the change, for example `feat-short-name`.
 
-The agent reads the change documents and the `qa.md` and `tasks.md` for its repository, and creates the change's branch in that repository after asking you. It then builds one task at a time and asks for your approval before each task.
+The agent reads the change documents and the `qa.md` and `tasks.md` for its repository, and creates the change's branch in that repository after asking you. It then builds all tasks in order, without asking for approval before each task. After each task, it runs the tests and the checks in `qa.md` that the task names, writes their results in `tasks.md`, and commits the task when they pass. It doesn't push.
+
+The agent stops and asks you only in the cases that its rules list for the build, such as a deviation from the plan or a check with an unexpected result, and after a task that you marked with `[pause]`. When all tasks are built, it runs every check once more, reviews its own work, and asks you before it pushes and opens the pull request. You then review the pull request.
 
 ## Updating
 

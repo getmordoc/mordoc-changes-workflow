@@ -26,10 +26,10 @@ Each change has its own folder in the store:
 ├── proposal.md     what we want and why
 ├── problem.md      what is broken, how to reproduce it, and why
 ├── spec.md         the requirements and acceptance criteria
-├── plan.md         what must be built, and the technical decisions
+├── plan.md         an overview of how the change is built, and the decisions
 └── <repository>/   one folder for each repository the change touches
     ├── qa.md       how to test the change in that repository
-    └── tasks.md    the tasks for that repository
+    └── tasks.md    the tasks for that repository, with the details of what to build
 ```
 
 ## Types of change
@@ -60,7 +60,7 @@ The change folder is named `<type>-<short-name>`, such as `feat-pdf-export`. The
 
 ## How to work
 
-- The steps from specifying to sign-off: [workflow.md](workflow.md)
+- The stages from specification to sign-off: [workflow.md](workflow.md)
 - How to write the documents: [writing.md](writing.md)
 - How to write code: [code.md](code.md)
 - How to write tests: [testing.md](testing.md)
